@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bill Tracker</title>
+<meta name="description" content="Track credit card due dates and recurring bills. Your data stays on your phone.">
+<meta name="theme-color" content="#0e7c66">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bills">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f4f5f7; --surface: #ffffff; --surface-2: #eef0f3; --text: #16191d; --muted: #6b7280;
+    --line: #e3e6ea; --accent: #0e7c66; --accent-soft: #dff3ee; --accent-text: #ffffff;
+    --red: #c9372c; --red-soft: #fde8e6; --amber: #b45309; --amber-soft: #fdf0dc;
+    --green: #15803d; --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.05);
+    --radius: 16px;
+    --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1113; --surface: #1a1d21; --surface-2: #24282d; --text: #eef0f2; --muted: #9aa1aa;
+      --line: #2c3137; --accent: #2bb894; --accent-soft: #143a31; --accent-text: #07140f;
+      --red: #ff6b5e; --red-soft: #3a1a17; --amber: #f5a524; --amber-soft: #3a2a10; --green: #4ade80;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh; padding-bottom: calc(84px + var(--safe-b));
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  header.top {
+    position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    padding: calc(14px + var(--safe-t)) 20px 10px;
+  }
+  header.top h1 { margin: 0; font-size: 28px; letter-spacing: -.02em; }
+  header.top .sub { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  main { padding: 4px 16px 24px; max-width: 640px; margin: 0 auto; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Summary */
+  .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 18px; }
+  .stat { background: var(--surface); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+  .stat .label { font-size: 13px; color: var(--muted); }
+  .stat .value { font-size: 22px; font-weight: 700; margin-top: 4px; letter-spacing: -.01em; }
+  .stat.hero { grid-column: 1 / -1; background: var(--accent); color: var(--accent-text); }
+  .stat.hero .label { color: inherit; opacity: .85; }
+  .stat.hero .value { font-size: 30px; }
+  .stat.hero .meta { font-size: 13px; opacity: .85; margin-top: 2px; }
+
+  /* Lists */
+  h2.group { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 20px 4px 8px; font-weight: 600; }
+  h2.group.overdue { color: var(--red); }
+  .list { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--line); }
+  .row:first-child { border-top: 0; }
+  .row .tap { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; background: none; border: 0; padding: 0; text-align: left; }
+  .icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; background: var(--surface-2); flex: none; }
+  .row .info { min-width: 0; flex: 1; }
+  .row .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .when { font-size: 13px; color: var(--muted); }
+  .row .when .late { color: var(--red); font-weight: 600; }
+  .row .when .soon { color: var(--amber); font-weight: 600; }
+  .row .amt { font-weight: 700; text-align: right; white-space: nowrap; }
+  .row .amt small { display: block; font-weight: 500; font-size: 12px; color: var(--muted); }
+  .pay {
+    border: 0; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 14px;
+    padding: 8px 14px; border-radius: 999px; flex: none;
+  }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; background: var(--surface-2); color: var(--muted); margin-left: 4px; vertical-align: 1px; }
+
+  .empty { text-align: center; padding: 48px 24px; color: var(--muted); }
+  .empty .big { font-size: 48px; }
+  .empty h3 { color: var(--text); margin: 8px 0 4px; }
+
+  /* Buttons */
+  .btn { display: block; width: 100%; border: 0; border-radius: 14px; padding: 14px; font-weight: 700; background: var(--accent); color: var(--accent-text); }
+  .btn.secondary { background: var(--surface-2); color: var(--text); }
+  .btn.danger { background: var(--red-soft); color: var(--red); }
+  .btn + .btn { margin-top: 10px; }
+  .fab {
+    position: fixed; right: 20px; bottom: calc(84px + var(--safe-b)); width: 58px; height: 58px; border-radius: 50%;
+    border: 0; background: var(--accent); color: var(--accent-text); font-size: 32px; line-height: 1; z-index: 6;
+    box-shadow: 0 6px 20px rgba(0,0,0,.25);
+  }
+
+  /* Tab bar */
+  nav.tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 7; display: flex; justify-content: space-around;
+    background: color-mix(in srgb, var(--surface) 92%, transparent); border-top: 1px solid var(--line);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding: 6px 4px calc(6px + var(--safe-b));
+  }
+  nav.tabs button { flex: 1; border: 0; background: none; color: var(--muted); font-size: 11px; font-weight: 600; padding: 4px 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  nav.tabs button svg { width: 26px; height: 26px; }
+  nav.tabs button.active { color: var(--accent); }
+
+  /* Calendar */
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 10px; }
+  .cal-head h3 { margin: 0; font-size: 18px; }
+  .iconbtn { border: 0; background: var(--surface); box-shadow: var(--shadow); width: 40px; height: 40px; border-radius: 12px; font-size: 20px; }
+  .cal { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 8px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .cal .dow { text-align: center; font-size: 11px; color: var(--muted); font-weight: 600; padding: 4px 0; }
+  .cal .day { border: 0; background: none; border-radius: 10px; min-height: 52px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .cal .day.out { opacity: .3; }
+  .cal .day .d { font-size: 14px; font-weight: 600; width: 26px; height: 26px; line-height: 26px; border-radius: 50%; text-align: center; }
+  .cal .day.today .d { background: var(--accent); color: var(--accent-text); }
+  .cal .day.sel { background: var(--surface-2); }
+  .cal .day .dots { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; }
+  .cal .day .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .cal .day .dot.paid { background: var(--muted); opacity: .5; }
+  .cal .day .dot.late { background: var(--red); }
+  .cal .day .sum { font-size: 10px; color: var(--muted); }
+  .cal-total { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; margin: 10px 4px 0; }
+
+  /* Cards */
+  .cc { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; margin-bottom: 12px; }
+  .cc .top { display: flex; align-items: center; gap: 12px; }
+  .cc .top .tap { flex: 1; display: flex; gap: 12px; align-items: center; background: none; border: 0; padding: 0; text-align: left; min-width: 0; }
+  .cc .bal { font-size: 24px; font-weight: 700; margin-top: 12px; }
+  .bar { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin: 8px 0 6px; }
+  .bar > i { display: block; height: 100%; border-radius: 99px; background: var(--green); }
+  .bar > i.mid { background: var(--amber); } .bar > i.high { background: var(--red); }
+  .cc .meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); gap: 8px; flex-wrap: wrap; }
+
+  /* Settings */
+  .section { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; margin-bottom: 14px; }
+  .section h3 { margin: 0 0 4px; font-size: 17px; }
+  .section p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+  .section ol { margin: 0; padding-left: 20px; color: var(--muted); font-size: 14px; }
+  .section ol li { margin: 4px 0; }
+
+  /* Sheet */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 20; display: none; align-items: flex-end; justify-content: center; }
+  .overlay.open { display: flex; animation: fade .15s ease; }
+  .sheet {
+    background: var(--bg); width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    border-radius: 22px 22px 0 0; padding: 10px 18px calc(20px + var(--safe-b)); animation: up .22s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes up { from { transform: translateY(40px); opacity: .6; } }
+  @keyframes fade { from { opacity: 0; } }
+  .grip { width: 40px; height: 5px; border-radius: 9px; background: var(--line); margin: 0 auto 10px; }
+  .sheet-head { position: sticky; top: -10px; z-index: 2; background: var(--bg); padding: 6px 0; display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .sheet-head h3 { margin: 0; font-size: 20px; }
+  .link { border: 0; background: none; color: var(--accent); font-weight: 600; padding: 8px 0; }
+  .field { background: var(--surface); border-radius: 14px; padding: 10px 14px; margin-bottom: 10px; display: block; }
+  .field > span { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+  .field input, .field select, .field textarea { width: 100%; border: 0; background: none; outline: none; padding: 2px 0; font-size: 17px; -webkit-appearance: none; appearance: none; min-height: 26px; }
+  .field textarea { resize: vertical; min-height: 44px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .two .field { margin-bottom: 10px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface-2); border-radius: 12px; padding: 3px; margin-bottom: 12px; }
+  .seg button { border: 0; background: none; padding: 9px; border-radius: 10px; font-weight: 600; color: var(--muted); }
+  .seg button.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+  .toggle { display: flex; align-items: center; justify-content: space-between; }
+  .toggle input { width: 50px; height: 30px; flex: none; border-radius: 99px; background: var(--surface-2); position: relative; transition: background .2s; min-height: 0; }
+  .toggle input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
+  .toggle input:checked { background: var(--accent); }
+  .toggle input:checked::after { transform: translateX(20px); }
+  .hint { font-size: 13px; color: var(--muted); margin: -4px 4px 10px; }
+  .cardonly, .billonly, .field > span.cardonly, .field > span.billonly { display: none; }
+  .is-card .cardonly, .is-bill .billonly, .is-card .field > span.cardonly, .is-bill .field > span.billonly { display: block; }
+  .is-card .two.cardonly { display: grid; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(96px + var(--safe-b)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+    background: #16191d; color: #fff; padding: 12px 16px; border-radius: 14px; display: flex; gap: 16px; align-items: center;
+    z-index: 30; transition: all .2s; max-width: calc(100% - 32px); box-shadow: 0 6px 24px rgba(0,0,0,.3); font-size: 15px;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .toast button { border: 0; background: none; color: #5eead4; font-weight: 700; padding: 0; }
+  .install-banner { background: var(--accent-soft); color: var(--text); border-radius: var(--radius); padding: 12px 14px; margin: 8px 0 4px; font-size: 14px; display: flex; gap: 10px; align-items: center; }
+  .install-banner b { color: var(--accent); }
+  .install-banner .x { border: 0; background: none; color: var(--muted); font-size: 20px; padding: 0 4px; margin-left: auto; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1 id="title">Upcoming</h1>
+  <div class="sub" id="subtitle"></div>
+</header>
+
+<main>
+  <section class="view active" id="view-upcoming"></section>
+  <section class="view" id="view-calendar"></section>
+  <section class="view" id="view-cards"></section>
+  <section class="view" id="view-settings"></section>
+</main>
+
+<button class="fab" id="fab" aria-label="Add bill or card">+</button>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="upcoming" class="active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Upcoming</button>
+  <button data-tab="calendar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Calendar</button>
+  <button data-tab="cards">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Cards</button>
+  <button data-tab="settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</button>
+</nav>
+
+<!-- Add / edit sheet -->
+<div class="overlay" id="editOverlay">
+  <form class="sheet is-bill" id="editForm" autocomplete="off">
+    <div class="grip"></div>
+    <div class="sheet-head">
+      <button type="button" class="link" data-close>Cancel</button>
+      <h3 id="editTitle">New bill</h3>
+      <button type="submit" class="link">Save</button>
+    </div>
+    <div class="seg" id="typeSeg">
+      <button type="button" data-type="bill" class="on">Bill</button>
+      <button type="button" data-type="card">Credit card</button>
+    </div>
+    <label class="field"><span>Name</span><input name="name" required placeholder="e.g. Electric, Netflix, Chase Visa" maxlength="60"></label>
+
+    <div class="two">
+      <label class="field"><span class="billonly">Amount</span><span class="cardonly">Min. payment</span><input name="amount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></label>
+      <label class="field"><span>Next due date</span><input name="nextDue" type="date" required></label>
+    </div>
+
+    <div class="two cardonly">
+      <label class="field"><span>Current balance</span><input name="balance" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></label>
+      <label class="field"><span>Credit limit</span><input name="limit" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Optional"></label>
+    </div>
+    <label class="field cardonly"><span>APR % (optional)</span><input name="apr" type="number" inputmode="decimal" step="0.01" min="0" placeholder="e.g. 24.99"></label>
+
+    <label class="field"><span>Repeats</span>
+      <select name="freq">
+        <option value="monthly">Every month</option>
+        <option value="weekly">Every week</option>
+        <option value="biweekly">Every 2 weeks</option>
+        <option value="quarterly">Every 3 months</option>
+        <option value="semiannual">Every 6 months</option>
+        <option value="yearly">Every year</option>
+        <option value="once">Just once</option>
+      </select>
+    </label>
+
+    <label class="field billonly"><span>Category</span>
+      <select name="category">
+        <option value="housing">🏠 Rent / Mortgage</option>
+        <option value="utilities">💡 Utilities</option>
+        <option value="phone">📱 Phone &amp; Internet</option>
+        <option value="insurance">🛡️ Insurance</option>
+        <option value="subscription">📺 Subscription</option>
+        <option value="loan">🏦 Loan</option>
+        <option value="car">🚗 Car</option>
+        <option value="health">💊 Health</option>
+        <option value="other" selected>🧾 Other</option>
+      </select>
+    </label>
+
+    <label class="field toggle"><div><span>Autopay</span><div style="font-size:15px">Paid automatically on the due date</div></div><input type="checkbox" name="autopay"></label>
+    <label class="field"><span>Notes</span><textarea name="notes" rows="2" placeholder="Account #, website, etc." maxlength="500"></textarea></label>
+
+    <button type="submit" class="btn">Save</button>
+    <button type="button" class="btn danger" id="deleteBtn" style="display:none">Delete</button>
+  </form>
+</div>
+
+<!-- Pay sheet -->
+<div class="overlay" id="payOverlay">
+  <form class="sheet" id="payForm" autocomplete="off">
+    <div class="grip"></div>
+    <div class="sheet-head">
+      <button type="button" class="link" data-close>Cancel</button>
+      <h3>Mark as paid</h3>
+      <span style="width:52px"></span>
+    </div>
+    <p id="payText" style="margin:0 4px 12px;color:var(--muted)"></p>
+    <label class="field"><span>Amount paid</span><input name="amount" type="number" inputmode="decimal" step="0.01" min="0" required></label>
+    <p class="hint" id="payHint"></p>
+    <button type="submit" class="btn">Mark paid</button>
+  </form>
+</div>
+
+<!-- Day sheet (calendar) -->
+<div class="overlay" id="dayOverlay">
+  <div class="sheet">
+    <div class="grip"></div>
+    <div class="sheet-head"><span style="width:52px"></span><h3 id="dayTitle"></h3><button type="button" class="link" data-close>Done</button></div>
+    <div id="dayList"></div>
+  </div>
+</div>
+
+<input type="file" id="restoreFile" accept="application/json,.json" hidden>
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
+
+<script>
+'use strict';
+/* ---------- Storage ---------- */
+const KEY = 'billtracker.v1';
+const DEFAULT_SETTINGS = { income: 0, remindDays: 3, hideInstall: false };
+let state = load();
+
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && Array.isArray(s.bills)) return { bills: s.bills, settings: { ...DEFAULT_SETTINGS, ...(s.settings || {}) } };
+  } catch (e) {}
+  return { bills: [], settings: { ...DEFAULT_SETTINGS } };
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+/* ---------- Dates ---------- */
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const daysBetween = (a, b) => Math.round((b - a) / 86400000);
+const MONTH_STEP = { monthly: 1, quarterly: 3, semiannual: 6, yearly: 12 };
+
+function addMonthsClamp(d, n, anchorDay) {
+  const y = d.getFullYear(), m = d.getMonth() + n;
+  const dim = new Date(y, m + 1, 0).getDate();
+  return new Date(y, m, Math.min(anchorDay, dim));
+}
+function nextDate(s, freq, anchorDay) {
+  const d = parse(s);
+  if (freq === 'weekly') return ymd(addDays(d, 7));
+  if (freq === 'biweekly') return ymd(addDays(d, 14));
+  if (MONTH_STEP[freq]) return ymd(addMonthsClamp(d, MONTH_STEP[freq], anchorDay || d.getDate()));
+  return null; // once
+}
+const fmtDate = (s, opts = { month: 'short', day: 'numeric' }) => parse(s).toLocaleDateString(undefined, opts);
+
+/* ---------- Money ---------- */
+const money = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' });
+const fmt = n => money.format(+n || 0);
+const round2 = n => Math.round((+n || 0) * 100) / 100;
+const numOrNull = v => (v === '' || v == null || isNaN(+v)) ? null : round2(v);
+
+/* ---------- Helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const ICONS = { card: '💳', housing: '🏠', utilities: '💡', phone: '📱', insurance: '🛡️', subscription: '📺', loan: '🏦', car: '🚗', health: '💊', other: '🧾' };
+const FREQ_LABEL = { weekly: 'Weekly', biweekly: 'Every 2 weeks', monthly: 'Monthly', quarterly: 'Every 3 months', semiannual: 'Every 6 months', yearly: 'Yearly', once: 'One-time' };
+const iconFor = b => b.type === 'card' ? ICONS.card : (ICONS[b.category] || ICONS.other);
+const amountOf = b => +b.amount || 0;
+const active = () => state.bills.filter(b => !b.done);
+
+function dueLabel(s) {
+  const n = daysBetween(today(), parse(s));
+  if (n < 0) return `<span class="late">${-n} day${n === -1 ? '' : 's'} overdue</span>`;
+  if (n === 0) return `<span class="soon">Due today</span>`;
+  if (n === 1) return `<span class="soon">Due tomorrow</span>`;
+  if (n <= 7) return `<span class="soon">Due in ${n} days</span> · ${fmtDate(s, { weekday: 'short', month: 'short', day: 'numeric' })}`;
+  return `Due ${fmtDate(s, { weekday: 'short', month: 'short', day: 'numeric' })}`;
+}
+
+/* ---------- Autopay: auto-record payments whose due date has passed ---------- */
+function processAutopay() {
+  let changed = false;
+  const t = today();
+  for (const b of state.bills) {
+    let guard = 0;
+    while (b.autopay && !b.done && parse(b.nextDue) < t && guard++ < 500) {
+      recordPayment(b, amountOf(b), b.nextDue, true);
+      changed = true;
+    }
+  }
+  if (changed) save();
+}
+function recordPayment(b, amount, paidOn, auto) {
+  b.history = b.history || [];
+  b.history.push({ due: b.nextDue, amount: round2(amount), paidOn, auto: !!auto });
+  if (b.history.length > 120) b.history.splice(0, b.history.length - 120);
+  if (b.type === 'card' && b.balance != null) b.balance = Math.max(0, round2(b.balance - amount));
+  const n = nextDate(b.nextDue, b.freq, b.anchorDay);
+  if (n) b.nextDue = n; else b.done = true;
+}
+
+/* ---------- Occurrences (for calendar & totals) ---------- */
+function occurrences(start, end) {
+  const out = [];
+  for (const b of state.bills) {
+    for (const h of b.history || []) {
+      const d = parse(h.due);
+      if (d >= start && d <= end) out.push({ b, date: h.due, paid: true, amount: h.amount });
+    }
+    if (b.done) continue;
+    let s = b.nextDue, i = 0;
+    while (s && i++ < 400) {
+      const d = parse(s);
+      if (d > end) break;
+      if (d >= start) out.push({ b, date: s, paid: false, amount: amountOf(b) });
+      s = nextDate(s, b.freq, b.anchorDay);
+    }
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+const sum = arr => round2(arr.reduce((t, o) => t + (+o.amount || 0), 0));
+
+/* ---------- Rendering ---------- */
+let tab = 'upcoming';
+const TITLES = { upcoming: 'Upcoming', calendar: 'Calendar', cards: 'Credit Cards', settings: 'Settings' };
+
+function render() {
+  $('#title').textContent = TITLES[tab];
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  $('#fab').style.display = tab === 'settings' ? 'none' : '';
+  $('#subtitle').textContent = today().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  ({ upcoming: renderUpcoming, calendar: renderCalendar, cards: renderCards, settings: renderSettings })[tab]();
+}
+
+function billRow(b, opts = {}) {
+  const date = opts.date || b.nextDue;
+  const amt = opts.amount != null ? opts.amount : amountOf(b);
+  const tags = [];
+  if (b.autopay) tags.push('<span class="badge">AUTO</span>');
+  const when = opts.paid ? `Paid${opts.paidOn ? ' ' + fmtDate(opts.paidOn) : ''}` : dueLabel(date);
+  const amtLabel = b.type === 'card' ? (amt ? `${fmt(amt)}<small>minimum</small>` : `<small>No min. set</small>`) : fmt(amt);
+  const btn = opts.paid ? '<span style="color:var(--green);font-weight:700">✓</span>'
+    : `<button class="pay" data-pay="${b.id}">Pay</button>`;
+  return `<div class="row">
+    <button class="tap" data-edit="${b.id}">
+      <div class="icon">${iconFor(b)}</div>
+      <div class="info"><div class="name">${esc(b.name)}${tags.join('')}</div><div class="when">${when}</div></div>
+      <div class="amt num">${amtLabel}</div>
+    </button>${btn}
+  </div>`;
+}
+
+function installBanner() {
+  if (state.settings.hideInstall || isStandalone()) return '';
+  return `<div class="install-banner"><span style="font-size:22px">📲</span><div><b>Install this app:</b> ${isIOS()
+    ? 'tap <b>Share</b> <span aria-hidden="true">⬆︎</span> then <b>Add to Home Screen</b>.'
+    : (deferredPrompt ? '<button class="link" id="installBtn" style="padding:0">Tap here to install</button>' : 'open the browser menu <b>⋮</b> and choose <b>Install app</b> / <b>Add to Home screen</b>.')}</div><button class="x" id="hideInstall" aria-label="Dismiss">×</button></div>`;
+}
+
+function renderUpcoming() {
+  const el = $('#view-upcoming');
+  const bills = active().sort((a, b) => a.nextDue.localeCompare(b.nextDue));
+  if (!state.bills.length) {
+    el.innerHTML = installBanner() + `<div class="empty"><div class="big">🗓️</div><h3>No bills yet</h3>
+      <p>Add your credit cards, rent, utilities and subscriptions. You'll see what's due and when.</p>
+      <button class="btn" data-add style="max-width:280px;margin:16px auto 0">Add your first bill</button></div>`;
+    return;
+  }
+  const t = today();
+  const eom = new Date(t.getFullYear(), t.getMonth() + 1, 0);
+  const som = new Date(t.getFullYear(), t.getMonth(), 1);
+  const unpaidMonth = occurrences(new Date(1970, 0, 1), eom).filter(o => !o.paid);
+  const week = unpaidMonth.filter(o => parse(o.date) <= addDays(t, 7));
+  const weekAll = occurrences(new Date(1970, 0, 1), addDays(t, 7)).filter(o => !o.paid);
+  const paidMonth = state.bills.flatMap(b => (b.history || []).filter(h => { const d = parse(h.paidOn); return d >= som && d <= eom; }));
+  const monthAll = occurrences(som, eom);
+  const income = +state.settings.income || 0;
+  const monthName = t.toLocaleDateString(undefined, { month: 'long' });
+
+  let html = installBanner();
+  html += `<div class="summary">
+    <div class="stat hero"><div class="label">Still due in ${monthName}</div><div class="value num">${fmt(sum(unpaidMonth))}</div>
+      <div class="meta">${unpaidMonth.length} payment${unpaidMonth.length === 1 ? '' : 's'} left${income ? ` · ${fmt(income - sum(monthAll))} left of income after bills` : ''}</div></div>
+    <div class="stat"><div class="label">Next 7 days</div><div class="value num">${fmt(sum(weekAll))}</div></div>
+    <div class="stat"><div class="label">Paid this month</div><div class="value num">${fmt(sum(paidMonth))}</div></div>
+  </div>`;
+
+  const groups = [
+    ['Overdue', b => parse(b.nextDue) < t, 'overdue'],
+    ['Next 7 days', b => { const d = parse(b.nextDue); return d >= t && d <= addDays(t, 7); }],
+    ['Later this month', b => { const d = parse(b.nextDue); return d > addDays(t, 7) && d <= eom; }],
+    ['Coming up', b => parse(b.nextDue) > eom && parse(b.nextDue) > addDays(t, 7)],
+  ];
+  for (const [label, test, cls] of groups) {
+    const items = bills.filter(test);
+    if (!items.length) continue;
+    html += `<h2 class="group ${cls || ''}">${label}</h2><div class="list">${items.map(b => billRow(b)).join('')}</div>`;
+  }
+  if (!bills.length) html += `<div class="empty"><div class="big">🎉</div><h3>All caught up</h3><p>Nothing left to pay.</p></div>`;
+  el.innerHTML = html;
+}
+
+let calY = today().getFullYear(), calM = today().getMonth();
+function renderCalendar() {
+  const el = $('#view-calendar');
+  const first = new Date(calY, calM, 1);
+  const last = new Date(calY, calM + 1, 0);
+  const startGrid = addDays(first, -first.getDay());
+  const endGrid = addDays(last, 6 - last.getDay());
+  const occ = occurrences(startGrid, endGrid);
+  const byDay = {};
+  occ.forEach(o => (byDay[o.date] = byDay[o.date] || []).push(o));
+  const t = today(), tStr = ymd(t);
+  const dows = [...Array(7)].map((_, i) => new Date(2023, 0, 1 + i).toLocaleDateString(undefined, { weekday: 'narrow' }));
+  let cells = dows.map(d => `<div class="dow">${d}</div>`).join('');
+  for (let d = new Date(startGrid); d <= endGrid; d = addDays(d, 1)) {
+    const s = ymd(d), list = byDay[s] || [];
+    const total = sum(list);
+    const dots = list.slice(0, 4).map(o => `<i class="dot ${o.paid ? 'paid' : (parse(o.date) < t ? 'late' : '')}"></i>`).join('');
+    cells += `<button class="day ${d.getMonth() !== calM ? 'out' : ''} ${s === tStr ? 'today' : ''}" data-day="${s}">
+      <span class="d">${d.getDate()}</span><span class="dots">${dots}</span>${total ? `<span class="sum num">${fmtShort(total)}</span>` : ''}</button>`;
+  }
+  const monthOcc = occ.filter(o => { const d = parse(o.date); return d >= first && d <= last; });
+  el.innerHTML = `<div class="cal-head">
+      <button class="iconbtn" data-cal="-1" aria-label="Previous month">‹</button>
+      <h3>${first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h3>
+      <button class="iconbtn" data-cal="1" aria-label="Next month">›</button></div>
+    <div class="cal">${cells}</div>
+    <div class="cal-total"><span>${monthOcc.length} payments this month</span><span class="num"><b>${fmt(sum(monthOcc))}</b> total</span></div>
+    ${monthOcc.length ? `<h2 class="group">All payments</h2><div class="list">${monthOcc.map(o => billRow(o.b, { date: o.date, amount: o.amount, paid: o.paid, paidOn: o.paid ? (o.b.history.find(h => h.due === o.date) || {}).paidOn : null }).replace(/data-pay="[^"]*"/, o.date === o.b.nextDue ? `data-pay="${o.b.id}"` : 'disabled style="opacity:.35"')).join('')}</div>` : ''}`;
+}
+function fmtShort(n) { return n >= 1000 ? '$' + (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'k' : '$' + Math.round(n); }
+
+function renderCards() {
+  const el = $('#view-cards');
+  const cards = state.bills.filter(b => b.type === 'card' && !b.done);
+  if (!cards.length) {
+    el.innerHTML = `<div class="empty"><div class="big">💳</div><h3>No credit cards yet</h3><p>Add a card to track its payment due date, balance and how much of your limit you're using.</p>
+      <button class="btn" data-add="card" style="max-width:280px;margin:16px auto 0">Add a credit card</button></div>`;
+    return;
+  }
+  const totalBal = round2(cards.reduce((t, c) => t + (+c.balance || 0), 0));
+  const withLimit = cards.filter(c => +c.limit > 0);
+  const totalLimit = withLimit.reduce((t, c) => t + +c.limit, 0);
+  const totalUtil = totalLimit ? withLimit.reduce((t, c) => t + (+c.balance || 0), 0) / totalLimit * 100 : null;
+  let html = `<div class="summary">
+    <div class="stat hero"><div class="label">Total card balance</div><div class="value num">${fmt(totalBal)}</div>
+      <div class="meta">${totalUtil != null ? `${totalUtil.toFixed(0)}% of ${fmt(totalLimit)} total limit used` : 'Add credit limits to see utilization'}</div></div></div>`;
+  html += cards.sort((a, b) => a.nextDue.localeCompare(b.nextDue)).map(c => {
+    const util = +c.limit > 0 ? Math.min(100, (+c.balance || 0) / +c.limit * 100) : null;
+    return `<div class="cc"><div class="top">
+      <button class="tap" data-edit="${c.id}"><div class="icon">💳</div><div class="info" style="min-width:0"><div style="font-weight:700">${esc(c.name)}${c.autopay ? '<span class="badge">AUTO</span>' : ''}</div><div style="font-size:13px;color:var(--muted)">${dueLabel(c.nextDue)}</div></div></button>
+      <button class="pay" data-pay="${c.id}">Pay</button></div>
+      <div class="bal num">${fmt(c.balance)}</div>
+      ${util != null ? `<div class="bar"><i class="${util >= 50 ? 'high' : util >= 30 ? 'mid' : ''}" style="width:${util}%"></i></div>` : ''}
+      <div class="meta num"><span>${util != null ? `${util.toFixed(0)}% of ${fmt(c.limit)}` : 'No limit set'}</span><span>Min ${fmt(c.amount)}${c.apr ? ` · ${c.apr}% APR` : ''}</span></div>
+    </div>`;
+  }).join('');
+  html += `<p class="hint" style="margin:8px 4px">Tip: keeping each card under 30% of its limit is generally better for your credit score.</p>`;
+  el.innerHTML = html;
+}
+
+function renderSettings() {
+  const s = state.settings;
+  $('#view-settings').innerHTML = `
+    <div class="section"><h3>Monthly income</h3><p>Optional. Shows how much is left after this month's bills.</p>
+      <label class="field" style="background:var(--surface-2);margin:0"><span>Take-home pay per month</span><input id="incomeInput" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" value="${s.income || ''}"></label></div>
+
+    <div class="section"><h3>🔔 Reminders on your phone</h3>
+      <p>Add all your due dates to your phone's calendar with an alert before each one. Re-export after you add or change bills.</p>
+      <label class="field" style="background:var(--surface-2)"><span>Remind me this many days before</span>
+        <select id="remindSel">${[0, 1, 2, 3, 5, 7].map(n => `<option value="${n}" ${+s.remindDays === n ? 'selected' : ''}>${n === 0 ? 'On the due date' : n + ' day' + (n > 1 ? 's' : '') + ' before'}</option>`).join('')}</select></label>
+      <button class="btn" id="icsBtn">Add to my calendar</button></div>
+
+    <div class="section"><h3>💾 Backup</h3>
+      <p>Your data is stored only on this phone — nothing is sent anywhere. Save a backup now and then, or to move to a new phone.</p>
+      <button class="btn secondary" id="backupBtn">Save backup file</button>
+      <button class="btn secondary" id="restoreBtn">Restore from backup</button></div>
+
+    <div class="section"><h3>📲 Install on your phone</h3>
+      <ol><li><b>iPhone (Safari):</b> tap Share ⬆︎ → <b>Add to Home Screen</b>.</li>
+      <li><b>Android (Chrome):</b> tap ⋮ → <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>
+      ${isStandalone() ? '<p style="margin:10px 0 0;color:var(--green)">✓ Installed — you\'re using the app.</p>' : ''}</div>
+
+    <div class="section"><h3>Danger zone</h3><p>${state.bills.length} bill${state.bills.length === 1 ? '' : 's'} saved.</p>
+      <button class="btn danger" id="wipeBtn">Erase all data</button></div>
+    <p class="hint" style="text-align:center">Bill Tracker · works offline</p>`;
+}
+
+/* ---------- Sheets ---------- */
+function openSheet(id) { $(id).classList.add('open'); document.body.style.overflow = 'hidden'; }
+function closeSheets() { document.querySelectorAll('.overlay').forEach(o => o.classList.remove('open')); document.body.style.overflow = ''; }
+document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) closeSheets(); }));
+
+let editing = null, formType = 'bill';
+const form = $('#editForm');
+function setType(t) {
+  formType = t;
+  form.classList.toggle('is-card', t === 'card');
+  form.classList.toggle('is-bill', t === 'bill');
+  document.querySelectorAll('#typeSeg button').forEach(b => b.classList.toggle('on', b.dataset.type === t));
+  $('#editTitle').textContent = (editing ? 'Edit ' : 'New ') + (t === 'card' ? 'card' : 'bill');
+  form.amount.required = t === 'bill';
+}
+$('#typeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setType(b.dataset.type); });
+
+function openEdit(id, type) {
+  editing = id ? state.bills.find(b => b.id === id) : null;
+  form.reset();
+  const b = editing || {};
+  setType(b.type || type || 'bill');
+  form.name.value = b.name || '';
+  form.amount.value = b.amount ?? '';
+  form.nextDue.value = b.nextDue || ymd(today());
+  form.freq.value = b.freq || 'monthly';
+  form.category.value = b.category || 'other';
+  form.autopay.checked = !!b.autopay;
+  form.notes.value = b.notes || '';
+  form.balance.value = b.balance ?? '';
+  form.limit.value = b.limit ?? '';
+  form.apr.value = b.apr ?? '';
+  $('#deleteBtn').style.display = editing ? '' : 'none';
+  openSheet('#editOverlay');
+  if (!editing) setTimeout(() => form.name.focus(), 250);
+}
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const name = form.name.value.trim();
+  if (!name || !form.nextDue.value) return;
+  const data = {
+    type: formType, name, amount: numOrNull(form.amount.value) ?? 0, nextDue: form.nextDue.value,
+    freq: form.freq.value, category: formType === 'card' ? 'card' : form.category.value,
+    autopay: form.autopay.checked, notes: form.notes.value.trim(),
+    balance: formType === 'card' ? numOrNull(form.balance.value) : null,
+    limit: formType === 'card' ? numOrNull(form.limit.value) : null,
+    apr: formType === 'card' ? numOrNull(form.apr.value) : null,
+  };
+  data.anchorDay = parse(data.nextDue).getDate();
+  if (editing) {
+    if (editing.nextDue !== data.nextDue) editing.done = false;
+    Object.assign(editing, data);
+  } else {
+    state.bills.push({ id: uid(), history: [], done: false, ...data });
+  }
+  processAutopay();
+  save(); closeSheets(); render();
+  toast(editing ? 'Saved' : `Added ${name}`);
+});
+$('#deleteBtn').addEventListener('click', () => {
+  if (!editing || !confirm(`Delete "${editing.name}"? This also removes its payment history.`)) return;
+  const snap = JSON.stringify(state);
+  state.bills = state.bills.filter(b => b !== editing);
+  save(); closeSheets(); render();
+  toast('Deleted', () => { state = JSON.parse(snap); save(); render(); });
+});
+
+let paying = null;
+function openPay(id) {
+  paying = state.bills.find(b => b.id === id);
+  if (!paying) return;
+  const pf = $('#payForm');
+  $('#payText').innerHTML = `<b style="color:var(--text)">${esc(paying.name)}</b> · due ${fmtDate(paying.nextDue, { weekday: 'short', month: 'short', day: 'numeric' })}`;
+  pf.amount.value = paying.type === 'card' && !paying.amount && paying.balance ? paying.balance : (paying.amount || '');
+  const nd = nextDate(paying.nextDue, paying.freq, paying.anchorDay);
+  $('#payHint').textContent = (nd ? `Next due date will move to ${fmtDate(nd, { month: 'long', day: 'numeric', year: 'numeric' })}.` : 'This one-time bill will be marked done.')
+    + (paying.type === 'card' && paying.balance != null ? ' The amount is subtracted from the card balance.' : '');
+  openSheet('#payOverlay');
+}
+$('#payForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!paying) return;
+  const snap = JSON.stringify(state);
+  recordPayment(paying, +e.target.amount.value || 0, ymd(today()), false);
+  save(); closeSheets(); render();
+  toast(`${paying.name} marked paid`, () => { state = JSON.parse(snap); save(); render(); });
+});
+
+function openDay(s) {
+  const list = occurrences(parse(s), parse(s));
+  $('#dayTitle').textContent = fmtDate(s, { weekday: 'long', month: 'long', day: 'numeric' });
+  $('#dayList').innerHTML = list.length
+    ? `<div class="list">${list.map(o => billRow(o.b, { date: o.date, amount: o.amount, paid: o.paid }).replace(/data-pay="[^"]*"/, o.date === o.b.nextDue ? `data-pay="${o.b.id}"` : 'disabled style="opacity:.35"')).join('')}</div>`
+    : `<div class="empty" style="padding:24px"><p>Nothing due this day.</p></div>`;
+  $('#dayList').insertAdjacentHTML('beforeend', `<button class="btn secondary" style="margin-top:14px" data-add-on="${s}">+ Add a bill due this day</button>`);
+  openSheet('#dayOverlay');
+}
+
+/* ---------- Toast ---------- */
+let toastTimer;
+function toast(msg, undo) {
+  $('#toastMsg').textContent = msg;
+  const u = $('#toastUndo');
+  u.style.display = undo ? '' : 'none';
+  u.onclick = () => { undo && undo(); $('#toast').classList.remove('show'); };
+  $('#toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('#toast').classList.remove('show'), undo ? 5000 : 2000);
+}
+
+/* ---------- Calendar export (.ics) ---------- */
+function icsEscape(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/[,;]/g, m => '\\' + m); }
+function buildICS() {
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const remind = +state.settings.remindDays || 0;
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bill Tracker//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Bills'];
+  for (const b of active()) {
+    const d = b.nextDue.replace(/-/g, '');
+    const end = ymd(addDays(parse(b.nextDue), 1)).replace(/-/g, '');
+    let rrule = '';
+    if (b.freq === 'weekly') rrule = 'FREQ=WEEKLY';
+    else if (b.freq === 'biweekly') rrule = 'FREQ=WEEKLY;INTERVAL=2';
+    else if (MONTH_STEP[b.freq] && b.freq !== 'yearly') {
+      rrule = `FREQ=MONTHLY;INTERVAL=${MONTH_STEP[b.freq]}`;
+      const ad = b.anchorDay || parse(b.nextDue).getDate();
+      rrule += ad > 28 ? `;BYMONTHDAY=${[...Array(ad - 27)].map((_, i) => 28 + i).join(',')};BYSETPOS=-1` : `;BYMONTHDAY=${ad}`;
+    } else if (b.freq === 'yearly') rrule = 'FREQ=YEARLY';
+    const amt = b.type === 'card' ? (b.amount ? `min ${fmt(b.amount)}` : 'card payment') : fmt(b.amount);
+    lines.push('BEGIN:VEVENT', `UID:${b.id}@billtracker`, `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${end}`,
+      `SUMMARY:${icsEscape(`💸 ${b.name} due (${amt})`)}`);
+    if (rrule) lines.push(`RRULE:${rrule}`);
+    if (b.notes) lines.push(`DESCRIPTION:${icsEscape(b.notes)}`);
+    lines.push('TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape(b.name + ' is due')}`,
+      `TRIGGER:${remind ? `-P${remind}D` : 'PT9H'}`, 'END:VALARM', 'END:VEVENT');
+  }
+  lines.push('END:VCALENDAR');
+  return lines.join('\r\n');
+}
+async function shareOrDownload(content, filename, mime) {
+  const file = new File([content], filename, { type: mime });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: filename }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const url = URL.createObjectURL(file);
+  const a = Object.assign(document.createElement('a'), { href: url, download: filename });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+/* ---------- Install helpers ---------- */
+let deferredPrompt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; if (tab === 'upcoming') render(); });
+addEventListener('appinstalled', () => { deferredPrompt = null; render(); });
+
+/* ---------- Events ---------- */
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.tab; scrollTo(0, 0); render(); });
+$('#fab').addEventListener('click', () => openEdit(null, tab === 'cards' ? 'card' : 'bill'));
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-pay],[data-edit],[data-add],[data-day],[data-cal],[data-add-on],#installBtn,#hideInstall,#icsBtn,#backupBtn,#restoreBtn,#wipeBtn');
+  if (!t) return;
+  if (t.dataset.pay) return openPay(t.dataset.pay);
+  if (t.dataset.edit) { closeSheets(); return openEdit(t.dataset.edit); }
+  if (t.hasAttribute('data-add')) return openEdit(null, t.dataset.add || 'bill');
+  if (t.dataset.addOn) { closeSheets(); openEdit(null, 'bill'); form.nextDue.value = t.dataset.addOn; return; }
+  if (t.dataset.day) return openDay(t.dataset.day);
+  if (t.dataset.cal) { calM += +t.dataset.cal; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } return renderCalendar(); }
+  switch (t.id) {
+    case 'installBtn': if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; render(); } break;
+    case 'hideInstall': state.settings.hideInstall = true; save(); render(); break;
+    case 'icsBtn':
+      if (!active().length) return toast('Add some bills first');
+      await shareOrDownload(buildICS(), 'bills.ics', 'text/calendar'); break;
+    case 'backupBtn':
+      await shareOrDownload(JSON.stringify({ app: 'bill-tracker', version: 1, exported: new Date().toISOString(), ...state }, null, 2),
+        `bill-tracker-backup-${ymd(today())}.json`, 'application/json'); break;
+    case 'restoreBtn': $('#restoreFile').click(); break;
+    case 'wipeBtn':
+      if (confirm('Erase ALL bills, cards and history from this phone? This cannot be undone.')) {
+        state = { bills: [], settings: { ...DEFAULT_SETTINGS } }; save(); render(); toast('All data erased');
+      } break;
+  }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'incomeInput') { state.settings.income = numOrNull(e.target.value) || 0; save(); toast('Income saved'); }
+  if (e.target.id === 'remindSel') { state.settings.remindDays = +e.target.value; save(); }
+});
+$('#restoreFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (!Array.isArray(data.bills)) throw new Error('bad file');
+    if (!confirm(`Restore ${data.bills.length} bills from this backup? This replaces what's on this phone now.`)) return;
+    state = { bills: data.bills, settings: { ...DEFAULT_SETTINGS, ...(data.settings || {}) } };
+    save(); render(); toast('Backup restored');
+  } catch (err) { alert("That file doesn't look like a Bill Tracker backup."); }
+});
+
+/* Refresh when returning to the app (dates may have changed) */
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { processAutopay(); render(); } });
+
+processAutopay();
+render();
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
