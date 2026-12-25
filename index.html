@@ -80,6 +80,7 @@
   .row .when .soon { color: var(--amber); font-weight: 600; }
   .row .amt { font-weight: 700; text-align: right; white-space: nowrap; }
   .row .amt small { display: block; font-weight: 500; font-size: 12px; color: var(--muted); }
+  .row .amt small.good { color: var(--green); font-weight: 600; } .row .amt small.warn { color: var(--amber); font-weight: 600; }
   .pay {
     border: 0; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 14px;
     padding: 8px 14px; border-radius: 999px; flex: none;
@@ -134,6 +135,27 @@
   .cc .top { display: flex; align-items: center; gap: 12px; }
   .cc .top .tap { flex: 1; display: flex; gap: 12px; align-items: center; background: none; border: 0; padding: 0; text-align: left; min-width: 0; }
   .cc .bal { font-size: 24px; font-weight: 700; margin-top: 12px; }
+  .cc .bal small { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .lines { margin: 12px 0 0; font-size: 14px; }
+  .lines > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .lines span { color: var(--muted); }
+  .lines b { white-space: nowrap; }
+  .lines .link { padding: 9px 0; margin: -9px 0; text-align: left; }
+  .lines b small { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .mark { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+  .mark.good { background: var(--accent-soft); color: var(--accent); }
+  .mark.warn { background: var(--amber-soft); color: var(--amber); }
+  .past { border-top: 1px solid var(--line); margin-bottom: -6px; }
+  .past summary { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; list-style: none; cursor: pointer; padding: 11px 0; font-size: 14px; color: var(--muted); }
+  .past summary::-webkit-details-marker, .rule summary::-webkit-details-marker { display: none; }
+  .past summary b { color: var(--text); }
+  .past .chev { width: 20px; text-align: center; margin-left: auto; font-size: 20px; line-height: 1; transition: transform .15s; }
+  .past[open] .chev { transform: rotate(90deg); }
+  .past ul { list-style: none; margin: 0; padding: 0; }
+  .past li button { width: 100%; display: flex; justify-content: space-between; gap: 12px; text-align: left; border: 0; border-top: 1px solid var(--line); background: none; padding: 9px 0; margin: 0; font-size: 14px; }
+  .past li b { display: block; }
+  .past li small { font-size: 12px; color: var(--muted); }
+  .past li span:last-child { text-align: right; flex: none; }
   .bar { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin: 8px 0 6px; }
   .bar > i { display: block; height: 100%; border-radius: 99px; background: var(--green); }
   .bar > i.mid { background: var(--amber); } .bar > i.high { background: var(--red); }
@@ -208,6 +230,11 @@
   .section p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
   .section ol { margin: 0; padding-left: 20px; color: var(--muted); font-size: 14px; }
   .section ol li { margin: 4px 0; }
+  .alerts { list-style: none; margin: 0; padding: 0; }
+  .alerts li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .alerts li > span { min-width: 0; overflow-wrap: anywhere; }
+  .alerts small { display: block; color: var(--muted); font-size: 13px; }
+  a.pay { text-decoration: none; } .pay.set { background: none; color: var(--green); }
 
   /* Sheet */
   .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 20; display: none; align-items: flex-end; justify-content: center; }
@@ -225,6 +252,7 @@
   .field { background: var(--surface); border-radius: 14px; padding: 10px 14px; margin-bottom: 10px; display: block; }
   .field > span { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
   .field input, .field select, .field textarea { width: 100%; border: 0; background: none; outline: none; padding: 2px 0; font-size: 17px; -webkit-appearance: none; appearance: none; min-height: 26px; }
+  .field select { padding-right: 24px; background: no-repeat right center / 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23858c96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5l5 5 5-5'/%3E%3C/svg%3E"); }
   .field textarea { resize: vertical; min-height: 44px; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .two .field { margin-bottom: 10px; }
@@ -237,17 +265,27 @@
   .toggle input:checked { background: var(--accent); }
   .toggle input:checked::after { transform: translateX(20px); }
   .hint { font-size: 13px; color: var(--muted); margin: -4px 4px 10px; }
+  .result { background: var(--surface-2); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; font-size: 14px; }
+  .result.good { background: var(--accent-soft); } .result.warn { background: var(--amber-soft); }
+  .result > b { display: block; font-size: 16px; }
+  .result > div { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; }
+  .result > div b { white-space: nowrap; }
+  .rule { margin: -4px 0 10px; }
+  .rule summary { display: inline-block; list-style: none; cursor: pointer; color: var(--accent); font-size: 14px; font-weight: 600; padding: 4px 4px 10px; }
+  .rule .hint { margin-top: 0; }
+  #payForm.is-bill .two { grid-template-columns: 1fr; }
   .cardonly, .billonly, .field > span.cardonly, .field > span.billonly { display: none; }
   .is-card .cardonly, .is-bill .billonly, .is-card .field > span.cardonly, .is-bill .field > span.billonly { display: block; }
   .is-card .two.cardonly { display: grid; }
 
   .toast {
-    position: fixed; left: 50%; bottom: calc(96px + var(--safe-b)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
-    background: #16191d; color: #fff; padding: 12px 16px; border-radius: 14px; display: flex; gap: 16px; align-items: center;
-    z-index: 30; transition: all .2s; max-width: calc(100% - 32px); box-shadow: 0 6px 24px rgba(0,0,0,.3); font-size: 15px;
+    position: fixed; left: 16px; right: 16px; bottom: calc(96px + var(--safe-b)); width: fit-content; margin: 0 auto; transform: translateY(20px); opacity: 0; pointer-events: none;
+    background: var(--tip); color: #fff; padding: 12px 16px; border-radius: 14px; display: flex; gap: 16px; align-items: center;
+    z-index: 30; transition: all .2s; box-shadow: 0 6px 24px rgba(0,0,0,.3); font-size: 15px;
   }
-  .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-  .toast button { border: 0; background: none; color: #5eead4; font-weight: 700; padding: 0; }
+  .toast.show { opacity: 1; transform: none; pointer-events: auto; }
+  .toast span { white-space: pre-line; }
+  .toast button { border: 0; background: none; color: #5eead4; font-weight: 700; padding: 14px 16px; margin: -12px -16px; }
   .install-banner { background: var(--accent-soft); color: var(--text); border-radius: var(--radius); padding: 12px 14px; margin: 8px 0 4px; font-size: 14px; display: flex; gap: 10px; align-items: center; }
   .install-banner b { color: var(--accent); }
   .install-banner .x { border: 0; background: none; color: var(--muted); font-size: 20px; padding: 0 4px; margin-left: auto; }
@@ -307,7 +345,16 @@
       <label class="field"><span>Current balance</span><input name="balance" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></label>
       <label class="field"><span>Credit limit</span><input name="limit" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Optional"></label>
     </div>
-    <label class="field cardonly"><span>APR % (optional)</span><input name="apr" type="number" inputmode="decimal" step="0.01" min="0" placeholder="e.g. 24.99"></label>
+    <label class="field cardonly"><span>APR %</span><input name="apr" type="number" inputmode="decimal" step="0.01" min="0" placeholder="e.g. 24.99"></label>
+    <div class="cardonly"><div class="result" id="minPreview" aria-live="polite"></div></div>
+    <details class="rule cardonly" id="minRule"><summary>Estimate doesn't match your statement?</summary>
+      <p class="hint">Type the real number in Min. payment and the app uses it for this bill. To get later estimates closer too, copy your bank's rule from your card agreement.</p>
+      <div class="two">
+        <label class="field"><span>% of balance</span><input name="minPct" type="number" inputmode="decimal" step="0.01" min="0" max="100" placeholder="1"></label>
+        <label class="field"><span>Flat minimum $</span><input name="minFlat" type="number" inputmode="decimal" step="0.01" min="0"></label>
+      </div>
+      <label class="field toggle"><div><span>Interest</span><div style="font-size:15px">Added on top of the percentage</div></div><input type="checkbox" name="minInterest"></label>
+    </details>
 
     <label class="field"><span>Repeats</span>
       <select name="freq">
@@ -335,7 +382,7 @@
       </select>
     </label>
 
-    <label class="field toggle"><div><span>Autopay</span><div style="font-size:15px">Paid automatically on the due date</div></div><input type="checkbox" name="autopay"></label>
+    <label class="field toggle"><div><span>Autopay</span><div style="font-size:15px"><div class="billonly">Paid automatically on the due date</div><div class="cardonly">The minimum is marked paid on the due date</div></div></div><input type="checkbox" name="autopay"></label>
     <label class="field"><span>Notes</span><textarea name="notes" rows="2" placeholder="Account #, website, etc." maxlength="500"></textarea></label>
 
     <button type="submit" class="btn">Save</button>
@@ -345,17 +392,21 @@
 
 <!-- Pay sheet -->
 <div class="overlay" id="payOverlay">
-  <form class="sheet" id="payForm" autocomplete="off">
+  <form class="sheet is-bill" id="payForm" autocomplete="off">
     <div class="grip"></div>
     <div class="sheet-head">
       <button type="button" class="link" data-close>Cancel</button>
-      <h3>Mark as paid</h3>
+      <h3 id="payTitle"></h3>
       <span style="width:52px"></span>
     </div>
     <p id="payText" style="margin:0 4px 12px;color:var(--muted)"></p>
-    <label class="field"><span>Amount paid</span><input name="amount" type="number" inputmode="decimal" step="0.01" min="0" required></label>
+    <div class="two">
+      <label class="field cardonly"><span id="payMinLabel"></span><input name="min" type="number" inputmode="decimal" step="0.01" min="0"></label>
+      <label class="field"><span>Amount paid</span><input name="amount" type="number" inputmode="decimal" step="0.01" min="0" required></label>
+    </div>
+    <div aria-live="polite"><div class="result" id="payResult" hidden></div></div>
     <p class="hint" id="payHint"></p>
-    <button type="submit" class="btn">Mark paid</button>
+    <button type="submit" class="btn" id="payBtn"></button>
   </form>
 </div>
 
@@ -424,7 +475,6 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const ICONS = { card: '💳', housing: '🏠', utilities: '💡', phone: '📱', insurance: '🛡️', subscription: '📺', loan: '🏦', car: '🚗', health: '💊', other: '🧾' };
 const FREQ_LABEL = { weekly: 'Weekly', biweekly: 'Every 2 weeks', monthly: 'Monthly', quarterly: 'Every 3 months', semiannual: 'Every 6 months', yearly: 'Yearly', once: 'One-time' };
 const iconFor = b => b.type === 'card' ? ICONS.card : (ICONS[b.category] || ICONS.other);
-const amountOf = b => +b.amount || 0;
 const active = () => state.bills.filter(b => !b.done);
 
 function dueLabel(s) {
@@ -436,6 +486,73 @@ function dueLabel(s) {
   return `Due ${fmtDate(s, { weekday: 'short', month: 'short', day: 'numeric' })}`;
 }
 
+/* ---------- Credit card estimates ---------- */
+// Most banks ask for 1% of the balance plus the month's interest, or a flat amount if that's higher. A card can have its own rule.
+const USUAL = { pct: 1, flat: 35 };
+const PER_YEAR = { weekly: 52, biweekly: 26, quarterly: 4, semiannual: 2, yearly: 1 };
+const interestOn = (c, balance) => round2(balance * (+c.apr || 0) / 100 / (PER_YEAR[c.freq] || 12));
+
+// What the next bill will be for. A balance you type in is used as it is. After a payment, what's left picks up interest first.
+const owedOn = c => c.balance == null ? null : round2(+c.balance + (c.carried ? interestOn(c, +c.balance) : 0));
+
+// The two halves of a bank's minimum. Banks usually round the percentage up to a whole dollar.
+const percentPart = c => Math.ceil(round2(owedOn(c) * (c.minPct ?? USUAL.pct) / 100 + (c.minInterest === false ? 0 : interestOn(c, +c.balance))));
+const flatPart = c => c.minFlat ?? c.flatSeen ?? USUAL.flat;
+
+// The minimum on the next bill: the number typed in from the statement, or else an estimate. Null if there's nothing to go on.
+function minOf(c) {
+  const owed = owedOn(c), typed = c.amount == null ? null : +c.amount;
+  if (typed != null && !c.minUsed) return { amount: typed, est: false };
+  if (owed === 0) return { amount: 0, est: true, why: 'nothing is owed right now' };
+  if (owed != null && c.apr != null) {
+    const share = percentPart(c), flat = flatPart(c), amount = round2(Math.min(owed, Math.max(share, flat)));
+    const interest = c.minInterest === false ? 0 : interestOn(c, +c.balance);
+    return { amount, est: true, why: amount === owed ? "that's the whole balance" : share >= flat
+      ? `${+(c.minPct ?? USUAL.pct)}% of the balance${interest ? ` plus ${fmt(interest)} interest` : ''}`
+      : c.minFlat != null || c.flatSeen != null ? "your bank's flat minimum" : 'a typical flat minimum' };
+  }
+  if (typed != null) return { amount: owed == null ? typed : Math.min(typed, owed), est: true, why: 'same as last time' };
+  return null;
+}
+
+// A small minimum on a real statement shows the bank's flat amount, which beats guessing the usual one.
+function learnFlat(c, typed, owed) {
+  if (!(typed > 0) || typed > 50 || (owed != null && typed >= owed)) return;
+  const share = owed != null && c.apr != null ? percentPart({ ...c, balance: owed, carried: false }) : Infinity;
+  if (typed > share || typed < (c.flatSeen ?? USUAL.flat)) c.flatSeen = typed;
+}
+
+function payCard(c, amount) {
+  if (c.balance != null) { c.balance = Math.max(0, round2(owedOn(c) - amount)); c.carried = true; }
+  c.minUsed = true;   // the minimum that was typed in belonged to the bill that's now paid
+}
+
+const leftAfter = h => h.owed == null ? null : Math.max(0, round2(h.owed - h.amount));
+
+// How a card payment compares with the minimum that was due.
+function payLabel(h) {
+  if (h.owed > 0 && h.amount >= h.owed) return { cls: 'good', short: 'Paid in full', long: 'That pays it off in full' };
+  if (!(h.min > 0)) return null;
+  const extra = round2(h.amount - h.min), min = h.minEst ? 'estimated minimum' : 'minimum';
+  if (extra > 0) return { cls: 'good', short: `${fmt(extra)} extra`, long: `${fmt(extra)} more than the ${min}` };
+  if (extra < 0) return { cls: 'warn', short: `${fmt(-extra)} short`, long: `${fmt(-extra)} less than the ${min}` };
+  return { cls: '', short: 'Minimum', long: `That's the ${min}` };
+}
+
+// What's due next on a bill or card. "none" marks a card without enough details to say.
+const dueOf = b => b.type === 'card' ? (minOf(b) || { amount: 0, none: true }) : { amount: +b.amount || 0 };
+
+// Cards saved before there were estimates: a blank minimum was stored as 0, and payments didn't note what the minimum was.
+function upgradeCard(b) {
+  if (b.type !== 'card' || 'carried' in b) return;
+  const past = b.history || [], last = past[past.length - 1];
+  b.amount = +b.amount || null;
+  if (b.amount) past.forEach(h => { h.min = b.amount; });
+  if (last && b.balance != null) last.owed = round2(+b.balance + last.amount);
+  learnFlat(b, b.amount, last ? last.owed ?? null : b.balance);
+  b.carried = b.minUsed = !!last;
+}
+
 /* ---------- Autopay: auto-record payments whose due date has passed ---------- */
 function processAutopay() {
   let changed = false;
@@ -443,7 +560,9 @@ function processAutopay() {
   for (const b of state.bills) {
     let guard = 0;
     while (b.autopay && !b.done && parse(b.nextDue) < t && guard++ < 500) {
-      recordPayment(b, amountOf(b), b.nextDue, true);
+      const due = dueOf(b);
+      if (due.est && !due.amount) moveOn(b);   // nothing owed on this card, so there's no payment to note down
+      else recordPayment(b, due.amount, b.nextDue, true);
       changed = true;
     }
   }
@@ -451,11 +570,39 @@ function processAutopay() {
 }
 function recordPayment(b, amount, paidOn, auto) {
   b.history = b.history || [];
-  b.history.push({ due: b.nextDue, amount: round2(amount), paidOn, auto: !!auto });
+  const h = { due: b.nextDue, amount: round2(amount), paidOn, auto: !!auto };
+  if (b.type === 'card') {
+    const min = minOf(b);
+    if (min) { h.min = min.amount; h.minEst = min.est; }
+    if (b.balance != null) { h.owed = owedOn(b); h.carried = !!b.carried; }
+    payCard(b, h.amount);
+  }
+  b.history.push(h);
   if (b.history.length > 120) b.history.splice(0, b.history.length - 120);
-  if (b.type === 'card' && b.balance != null) b.balance = Math.max(0, round2(b.balance - amount));
+  moveOn(b);
+  return h;
+}
+function moveOn(b) {
   const n = nextDate(b.nextDue, b.freq, b.anchorDay);
   if (n) b.nextDue = n; else b.done = true;
+}
+
+// Correct a payment that's already recorded, and carry the difference through to today's balance.
+function fixPayment(b, h, amount, min) {
+  h.amount = round2(amount);
+  if (min != null && min !== h.min) {
+    h.min = min; h.minEst = false;
+    if (h === b.history[b.history.length - 1]) learnFlat(b, min, h.owed ?? null);
+  }
+  if (h.owed == null) return h;
+  let left = leftAfter(h);
+  for (const later of b.history.slice(b.history.indexOf(h) + 1)) {
+    if (!later.carried) return h;   // the balance was typed in again after this, so it's already right
+    later.owed = round2(left + interestOn(b, left));
+    left = leftAfter(later);
+  }
+  if (b.carried) b.balance = left;
+  return h;
 }
 
 /* ---------- Occurrences (for calendar & totals) ---------- */
@@ -464,14 +611,17 @@ function occurrences(start, end) {
   for (const b of state.bills) {
     for (const h of b.history || []) {
       const d = parse(h.due);
-      if (d >= start && d <= end) out.push({ b, date: h.due, paid: true, amount: h.amount });
+      if (d >= start && d <= end) out.push({ b, date: h.due, paid: true, amount: h.amount, h });
     }
     if (b.done) continue;
     let s = b.nextDue, i = 0;
+    const ahead = { ...b };   // a copy, to see what a card asks for later on if you pay just the minimum each time
     while (s && i++ < 400) {
       const d = parse(s);
       if (d > end) break;
-      if (d >= start) out.push({ b, date: s, paid: false, amount: amountOf(b) });
+      const due = dueOf(ahead);
+      if (d >= start) out.push({ b, date: s, paid: false, ...due });
+      if (b.type === 'card') payCard(ahead, due.amount);
       s = nextDate(s, b.freq, b.anchorDay);
     }
   }
@@ -492,19 +642,24 @@ function render() {
   ({ upcoming: renderUpcoming, calendar: renderCalendar, cards: renderCards, charts: renderCharts, settings: renderSettings })[tab]();
 }
 
-function billRow(b, opts = {}) {
-  const date = opts.date || b.nextDue;
-  const amt = opts.amount != null ? opts.amount : amountOf(b);
-  const tags = [];
-  if (b.autopay) tags.push('<span class="badge">AUTO</span>');
-  const when = opts.paid ? `Paid${opts.paidOn ? ' ' + fmtDate(opts.paidOn) : ''}` : dueLabel(date);
-  const amtLabel = b.type === 'card' ? (amt ? `${fmt(amt)}<small>minimum</small>` : `<small>No min. set</small>`) : fmt(amt);
-  const btn = opts.paid ? '<span style="color:var(--green);font-weight:700">✓</span>'
-    : `<button class="pay" data-pay="${b.id}">Pay</button>`;
+function amountLabel(o) {
+  if (o.b.type !== 'card') return fmt(o.amount);
+  const label = o.paid ? payLabel(o.h) : null;
+  if (o.paid) return fmt(o.amount) + (label ? `<small class="${label.cls}">${label.short}</small>` : '');
+  if (o.none) return '<small>No min. set</small>';
+  if (o.est && !o.amount) return '<small>No balance</small>';
+  return `${fmt(o.amount)}<small>${o.est ? 'est. minimum' : 'minimum'}</small>`;
+}
+// One line for a bill, on its next due date or on any other day it comes up.
+function billRow(o) {
+  const b = o.b, amtLabel = amountLabel(o);
+  const when = o.paid ? `Paid ${fmtDate(o.h.paidOn)}` : dueLabel(o.date);
+  const btn = o.paid ? '<span style="color:var(--green);font-weight:700">✓</span>'
+    : `<button class="pay" ${o.date === b.nextDue ? `data-pay="${b.id}"` : 'disabled style="opacity:.35"'}>Pay</button>`;
   return `<div class="row">
     <button class="tap" data-edit="${b.id}">
       <div class="icon">${iconFor(b)}</div>
-      <div class="info"><div class="name">${esc(b.name)}${tags.join('')}</div><div class="when">${when}</div></div>
+      <div class="info"><div class="name">${esc(b.name)}${b.autopay ? '<span class="badge">AUTO</span>' : ''}</div><div class="when">${when}</div></div>
       <div class="amt num">${amtLabel}</div>
     </button>${btn}
   </div>`;
@@ -540,7 +695,7 @@ function renderUpcoming() {
   let html = installBanner();
   html += `<div class="summary">
     <div class="stat hero"><div class="label">Still due in ${monthName}</div><div class="value num">${fmt(sum(unpaidMonth))}</div>
-      <div class="meta">${unpaidMonth.length} payment${unpaidMonth.length === 1 ? '' : 's'} left${income ? ` · ${fmt(income - sum(monthAll))} left of income after bills` : ''}</div></div>
+      <div class="meta">${unpaidMonth.length} payment${unpaidMonth.length === 1 ? '' : 's'} left${unpaidMonth.some(o => o.est && o.amount) ? ' · includes estimates' : ''}${income ? ` · ${fmt(income - sum(monthAll))} left of income after bills` : ''}</div></div>
     <div class="stat"><div class="label">Next 7 days</div><div class="value num">${fmt(sum(weekAll))}</div></div>
     <div class="stat"><div class="label">Paid this month</div><div class="value num">${fmt(sum(paidMonth))}</div></div>
   </div>`;
@@ -554,7 +709,7 @@ function renderUpcoming() {
   for (const [label, test, cls] of groups) {
     const items = bills.filter(test);
     if (!items.length) continue;
-    html += `<h2 class="group ${cls || ''}">${label}</h2><div class="list">${items.map(b => billRow(b)).join('')}</div>`;
+    html += `<h2 class="group ${cls || ''}">${label}</h2><div class="list">${items.map(b => billRow({ b, date: b.nextDue, ...dueOf(b) })).join('')}</div>`;
   }
   if (!bills.length) html += `<div class="empty"><div class="big">🎉</div><h3>All caught up</h3><p>Nothing left to pay.</p></div>`;
   el.innerHTML = html;
@@ -587,7 +742,7 @@ function renderCalendar() {
       <button class="iconbtn" data-cal="1" aria-label="Next month">›</button></div>
     <div class="cal">${cells}</div>
     <div class="cal-total"><span>${monthOcc.length} payments this month</span><span class="num"><b>${fmt(sum(monthOcc))}</b> total</span></div>
-    ${monthOcc.length ? `<h2 class="group">All payments</h2><div class="list">${monthOcc.map(o => billRow(o.b, { date: o.date, amount: o.amount, paid: o.paid, paidOn: o.paid ? (o.b.history.find(h => h.due === o.date) || {}).paidOn : null }).replace(/data-pay="[^"]*"/, o.date === o.b.nextDue ? `data-pay="${o.b.id}"` : 'disabled style="opacity:.35"')).join('')}</div>` : ''}`;
+    ${monthOcc.length ? `<h2 class="group">All payments</h2><div class="list">${monthOcc.map(billRow).join('')}</div>` : ''}`;
 }
 function fmtShort(n) { return n >= 1000 ? '$' + (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'k' : '$' + Math.round(n); }
 
@@ -603,21 +758,53 @@ function renderCards() {
   const withLimit = cards.filter(c => +c.limit > 0);
   const totalLimit = withLimit.reduce((t, c) => t + +c.limit, 0);
   const totalUtil = totalLimit ? withLimit.reduce((t, c) => t + (+c.balance || 0), 0) / totalLimit * 100 : null;
+  const mins = cards.map(minOf).filter(m => m && m.amount);
   let html = `<div class="summary">
     <div class="stat hero"><div class="label">Total card balance</div><div class="value num">${fmt(totalBal)}</div>
-      <div class="meta">${totalUtil != null ? `${totalUtil.toFixed(0)}% of ${fmt(totalLimit)} total limit used` : 'Add credit limits to see utilization'}</div></div></div>`;
+      <div class="meta">${totalUtil != null ? `${totalUtil.toFixed(0)}% of ${fmt(totalLimit)} total limit used` : 'Add credit limits to see utilization'}</div>${mins.length ? `<div class="meta num">Next minimum${cards.length > 1 ? 's add up to' : ':'} ${mins.some(m => m.est) ? 'about ' : ''}${fmt(sum(mins))}</div>` : ''}</div></div>`;
   html += cards.sort((a, b) => a.nextDue.localeCompare(b.nextDue)).map(c => {
     const util = +c.limit > 0 ? Math.min(100, (+c.balance || 0) / +c.limit * 100) : null;
     return `<div class="cc"><div class="top">
       <button class="tap" data-edit="${c.id}"><div class="icon">💳</div><div class="info" style="min-width:0"><div style="font-weight:700">${esc(c.name)}${c.autopay ? '<span class="badge">AUTO</span>' : ''}</div><div style="font-size:13px;color:var(--muted)">${dueLabel(c.nextDue)}</div></div></button>
       <button class="pay" data-pay="${c.id}">Pay</button></div>
-      <div class="bal num">${fmt(c.balance)}</div>
+      <div class="bal num">${c.balance == null ? '<small>No balance added yet</small>' : `${fmt(c.balance)} <small>balance</small>`}</div>
       ${util != null ? `<div class="bar"><i class="${util >= 50 ? 'high' : util >= 30 ? 'mid' : ''}" style="width:${util}%"></i></div>` : ''}
-      <div class="meta num"><span>${util != null ? `${util.toFixed(0)}% of ${fmt(c.limit)}` : 'No limit set'}</span><span>Min ${fmt(c.amount)}${c.apr ? ` · ${c.apr}% APR` : ''}</span></div>
+      <div class="meta num"><span>${util != null ? `${util.toFixed(0)}% of ${fmt(c.limit)}` : 'No limit set'}</span>${c.apr != null ? `<span>${+c.apr}% APR</span>` : ''}</div>
+      ${cardLines(c)}${pastPayments(c)}
     </div>`;
   }).join('');
+  if (cards.some(c => c.balance && c.apr != null)) html += `<p class="hint" style="margin:8px 4px">Estimates use the balance and APR you typed in, with no new purchases. Always pay at least what your statement says.</p>`;
   html += `<p class="hint" style="margin:8px 4px">Tip: keeping each card under 30% of its limit is generally better for your credit score.</p>`;
   el.innerHTML = html;
+}
+
+const missingFrom = c => [c.balance == null && 'balance', c.apr == null && 'APR'].filter(Boolean).join(' and ');
+
+// What the next bill should look like: interest, the minimum, and what's left after paying it.
+function cardLines(c) {
+  const owed = owedOn(c), min = minOf(c), on = fmtDate(c.nextDue).replace(' ', '\u00a0'), lines = [];
+  const line = (label, n, about, plus = '') => lines.push(`<div><span>${label}</span><b>${plus}${about ? '<small>about</small> ' : ''}${fmt(n)}</b></div>`);
+  if (owed === 0 && !(min && min.amount)) lines.push('<div><span>Nothing owed right now. Update the balance when your next statement comes.</span></div>');
+  else {
+    if (owed != null && owed > c.balance) line(`Interest by ${on}`, owed - c.balance, true, '+ ');
+    if (min) line(`Minimum due ${on}`, min.amount, min.est);
+    if (min && owed != null) line('Balance left after paying it', Math.max(0, owed - min.amount), true);
+    if (missingFrom(c)) lines.push(`<div><button class="link" data-edit="${c.id}">Add the ${missingFrom(c)} ${min ? 'for better' : 'to see'} estimates</button></div>`);
+  }
+  return `<div class="lines num">${lines.join('')}</div>`;
+}
+
+// Every payment on a card, marked with how it compares to the minimum. The newest one always shows.
+function pastPayments(c) {
+  const past = c.history || [], last = past[past.length - 1], key = 'past:' + c.id;
+  if (!last) return '';
+  const mark = h => { const label = payLabel(h); return label ? `<span class="mark ${label.cls}">${label.short}</span>` : ''; };
+  return `<details class="past" data-key="${key}"${openDetails.has(key) ? ' open' : ''}>
+    <summary><span>Paid <b class="num">${fmt(last.amount)}</b> on ${fmtDate(last.paidOn)}</span>${mark(last)}<span class="chev" aria-hidden="true">›</span></summary>
+    <ul class="num">${past.map((h, i) => `<li><button data-fix="${c.id}" data-i="${i}">
+      <span><b>${fmtDate(h.paidOn, { month: 'short', day: 'numeric', year: 'numeric' })}</b><small>${[h.auto && 'Autopay', h.min > 0 && `Minimum ${h.minEst ? 'about ' : ''}${fmt(h.min)}`, h.owed != null && `${fmt(leftAfter(h))} left`].filter(Boolean).join(' · ')}</small></span>
+      <span><b>${fmt(h.amount)}</b>${mark(h)}</span></button></li>`).reverse().join('')}</ul>
+    <p class="hint" style="margin:6px 0 12px">Tap a payment to change it.</p></details>`;
 }
 
 /* ---------- Charts ---------- */
@@ -697,7 +884,7 @@ function monthChart() {
   const ticks = [...Array(Math.round(top / step) + 1)].map((_, i) => i * step);
   const notes = [];
   if (chartRange !== 'next6' && !chartMonths.slice(0, last).some(m => m.total)) notes.push('Earlier months fill in as you keep using the app.');
-  if (chartMonths.some(m => m.items.some(o => !o.paid && o.b.type === 'card'))) notes.push("Cards you haven't paid yet count at their minimum payment.");
+  if (chartMonths.some(m => m.items.some(o => !o.paid && o.b.type === 'card'))) notes.push("Cards you haven't paid yet count at their minimum payment. Later months are estimates, as if you pay just the minimum.");
   const cell = n => `<td>${n ? fmt(n) : '–'}</td>`, row = (name, m) => `<tr><th scope="row">${name}</th>${cell(m.paid)}${cell(m.due)}</tr>`;
   return `<div class="legend"><span><i class="c-paid"></i>Paid</span><span><i class="c-due"></i>To pay</span><span class="tapnote">Tap a month for details</span></div>
     <div class="chart">
@@ -757,14 +944,9 @@ function hideTip() { const tip = $('#chartTip'); if (tip) tip.hidden = true; }
 function renderSettings() {
   const s = state.settings;
   $('#view-settings').innerHTML = `
+    ${remindersSection()}
     <div class="section"><h3>Monthly income</h3><p>Optional. Shows how much is left after this month's bills.</p>
       <label class="field" style="background:var(--surface-2);margin:0"><span>Take-home pay per month</span><input id="incomeInput" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" value="${s.income || ''}"></label></div>
-
-    <div class="section"><h3>🔔 Reminders on your phone</h3>
-      <p>Add all your due dates to your phone's calendar with an alert before each one. Re-export after you add or change bills.</p>
-      <label class="field" style="background:var(--surface-2)"><span>Remind me this many days before</span>
-        <select id="remindSel">${[0, 1, 2, 3, 5, 7].map(n => `<option value="${n}" ${+s.remindDays === n ? 'selected' : ''}>${n === 0 ? 'On the due date' : n + ' day' + (n > 1 ? 's' : '') + ' before'}</option>`).join('')}</select></label>
-      <button class="btn" id="icsBtn">Add to my calendar</button></div>
 
     <div class="section"><h3>💾 Backup</h3>
       <p>Your data is stored only on this phone — nothing is sent anywhere. Save a backup now and then, or to move to a new phone.</p>
@@ -781,8 +963,86 @@ function renderSettings() {
     <p class="hint" style="text-align:center">Bill Tracker · works offline</p>`;
 }
 
+/* ---------- Reminders ---------- */
+// The alerts live in the phone's calendar, because a web app can't wake itself up once it's closed.
+const remindLabel = n => n === 0 ? 'On the due date' : n === 7 ? '1 week before' : `${n} day${n === 1 ? '' : 's'} before`;
+
+const remindDays = () => +state.settings.remindDays || 0;
+
+// The next alert still to come, "days" before a due date at 9 in the morning. A one-time bill that's too close gets shorter notice.
+function nextAlert(b, days = remindDays()) {
+  for (let s = b.nextDue, i = 0; s && i < 400; s = nextDate(s, b.freq, b.anchorDay), i++) {
+    const at = addDays(parse(s), -days);
+    at.setHours(9);
+    if (at > new Date()) return { at, days };
+  }
+  return days ? nextAlert(b, days - 1) : null;
+}
+const remindable = () => active().filter(b => nextAlert(b)).sort((a, b) => nextAlert(a).at - nextAlert(b).at);
+
+// Calendar repeat rule for something n days before each due date. Day -1 is the last day of a month.
+// One rule can't do every February: a bill due on the 29th or 30th gets up to two days' less notice then, but never a late one.
+function repeatRule(b, n) {
+  if (b.freq === 'once') return '';
+  if (!MONTH_STEP[b.freq]) return `FREQ=WEEKLY;INTERVAL=${b.freq === 'biweekly' ? 2 : 1}`;
+  const due = b.anchorDay || parse(b.nextDue).getDate(), day = due - n, every = `FREQ=MONTHLY;INTERVAL=${MONTH_STEP[b.freq]};BYMONTHDAY=`;
+  if (due === 31) return every + (-1 - n);
+  if (day > 28) return every + [...Array(day - 27)].map((_, i) => 28 + i).join(',') + ';BYSETPOS=-1';   // the 29th or 30th, or the last day of February
+  return every + (day > 0 ? day : day - 1);
+}
+
+function dueWords(b) {
+  const d = parse(b.nextDue), day = b.anchorDay || d.getDate();
+  if (b.freq === 'once') return fmtDate(b.nextDue);
+  if (!MONTH_STEP[b.freq]) return d.toLocaleDateString(undefined, { weekday: 'long' });
+  return day === 31 ? 'the last day of the month' : `the ${day}${['th', 'st', 'nd', 'rd'][day > 10 && day < 14 ? 0 : day % 10] || 'th'}`;
+}
+
+// Google Calendar can't be told when to alert, so this puts the event itself on the day of the reminder.
+function googleLink(b) {
+  const { at, days } = nextAlert(b), rule = repeatRule(b, days), day = ymd(at).replace(/-/g, '');
+  const parts = { action: 'TEMPLATE', text: `💸 ${b.name} is due on ${dueWords(b)}`, dates: `${day}T090000/${day}T091500`, details: 'Reminder from Bill Tracker', ...(rule && { recur: 'RRULE:' + rule }) };
+  const url = 'https://calendar.google.com/calendar/render?' + Object.entries(parts).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+  // On Android, go straight to the Google Calendar app, or to its website if the app isn't there.
+  return isAndroid() ? `intent${url.slice(5)}#Intent;scheme=https;package=com.google.android.calendar;S.browser_fallback_url=${encodeURIComponent(url)};end` : url;
+}
+
+// Remembers what each reminder was set up with, so the app can say when one is missing or out of date.
+function alertKey(b) {
+  const d = parse(b.nextDue), step = MONTH_STEP[b.freq];
+  const slot = b.freq === 'once' ? b.nextDue : step ? `${b.anchorDay}/${d.getMonth() % step}` : daysBetween(parse('2024-01-01'), d) % (b.freq === 'biweekly' ? 14 : 7);
+  return [remindDays(), b.name, b.freq, slot].join('|');
+}
+
+function remindersSection() {
+  return `<div class="section"><h3>🔔 Reminders</h3>
+      <p>Get an alert from your phone's calendar before each due date, even when this app is closed.</p>
+      <label class="field" style="background:var(--surface-2)"><span>Remind me</span>
+        <select id="remindSel">${[0, 1, 2, 3, 4, 5, 6, 7].map(n => `<option value="${n}"${n === remindDays() ? ' selected' : ''}>${remindLabel(n)}</option>`).join('')}</select></label>
+      <div id="remindSteps">${reminderSteps()}</div></div>`;
+}
+function reminderSteps() {
+  const bills = remindable(), isSet = b => b.alertSet === alertKey(b), todo = bills.filter(b => !isSet(b));
+  if (!bills.length) return '<p class="note">Add a bill first, then come back here to set up its reminder.</p>';
+  const changed = '<p class="note">If you change a bill or this setting, add it again and delete the old one from your calendar.</p>';
+  if (isIOS()) return `
+      ${todo.length ? `<button class="btn" id="icsBtn">Add ${todo.length} reminder${todo.length > 1 ? 's' : ''} to my calendar</button>`
+        : '<p class="note" style="color:var(--green)">✓ The file has all your reminders. If you haven\'t yet, do steps 2 and 3.</p>'}
+      <ol style="margin-top:12px"><li>Tap the button, then <b>Save to Files</b>.</li><li>Open the <b>Files</b> app and tap <b>bills.ics</b>.</li><li>Tap <b>Add All</b>, or <b>Add to Calendar</b> if there's just one.</li></ol>
+      <p class="note">Don't see that? Share the file to <b>Mail</b> instead, send it to yourself and open it there.</p>
+      ${todo.length < bills.length ? `<button class="btn secondary" id="icsAll" style="margin-top:12px">Send all ${bills.length} again</button>` : ''}${changed}`;
+  const newTab = isAndroid() ? '' : ' target="_blank" rel="noopener"';
+  return `<p class="note" style="margin:0 0 12px">Tap <b>Add</b> on each bill. Google Calendar opens with the alert filled in, for around 9\u00a0AM. Check that it's set to repeat, then tap <b>Save</b>.</p>
+      <ul class="alerts">${bills.map(b => `<li><span><b>${esc(b.name)}</b><small>${b.freq === 'once' ? 'Alert' : 'First alert'} ${nextAlert(b).at.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</small></span>
+        <a class="pay${isSet(b) ? ' set' : ''}" data-alert="${b.id}" href="${esc(googleLink(b))}"${newTab}>${isSet(b) ? 'Added ✓' : b.alertSet ? 'Add again' : 'Add'}</a></li>`).join('')}</ul>
+      <button class="btn secondary" id="icsAll" style="margin-top:12px">Use a different calendar app</button>${changed}`;
+}
+
 /* ---------- Sheets ---------- */
-function openSheet(id) { $(id).classList.add('open'); document.body.style.overflow = 'hidden'; }
+function openSheet(id) {
+  $('#toast').classList.remove('show');   // an old Undo must not undo what you're about to change
+  $(id).classList.add('open'); document.body.style.overflow = 'hidden';
+}
 function closeSheets() { document.querySelectorAll('.overlay').forEach(o => o.classList.remove('open')); document.body.style.overflow = ''; }
 document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) closeSheets(); }));
 
@@ -795,6 +1055,28 @@ function setType(t) {
   document.querySelectorAll('#typeSeg button').forEach(b => b.classList.toggle('on', b.dataset.type === t));
   $('#editTitle').textContent = (editing ? 'Edit ' : 'New ') + (t === 'card' ? 'card' : 'bill');
   form.amount.required = t === 'bill';
+  previewMin();
+}
+// The card exactly as Save would store it, so the estimate shown in the form is the one you'll get.
+function cardFields() {
+  const was = editing && editing.type === 'card' ? editing : {}, typed = numOrNull(form.amount.value);
+  const c = {
+    freq: form.freq.value, balance: numOrNull(form.balance.value), limit: numOrNull(form.limit.value), apr: numOrNull(form.apr.value),
+    minPct: numOrNull(form.minPct.value), minFlat: numOrNull(form.minFlat.value), minInterest: form.minInterest.checked, flatSeen: was.flatSeen ?? null,
+    amount: typed ?? (was.minUsed ? was.amount ?? null : null), minUsed: typed == null && !!was.minUsed,
+  };
+  c.carried = !!was.carried && c.balance === (was.balance ?? null);   // a balance you just typed in already has its interest
+  if (typed != null) learnFlat(c, typed, owedOn(c));
+  return c;
+}
+function previewMin() {
+  const c = formType === 'card' ? cardFields() : null, min = c && minOf(c);
+  form.amount.placeholder = !c ? '0.00' : min && min.est ? `Est. ${min.amount.toFixed(2)}` : 'Optional';
+  if (!c) return;
+  form.minFlat.placeholder = c.flatSeen ?? USUAL.flat;
+  $('#minPreview').innerHTML = !min ? `Add your ${missingFrom(c)}, and the app estimates your minimum payment.`
+    : min.est ? `<b>Estimated minimum: ${fmt(min.amount)}</b>${min.why[0].toUpperCase() + min.why.slice(1)}.${missingFrom(c) ? ` Add your ${missingFrom(c)} for a better estimate.` : ''}`
+    : `Using the ${fmt(min.amount)} you typed in. ${missingFrom(c) ? `Add your ${missingFrom(c)} to have the next one estimated.` : 'Once you pay it, the next one is estimated.'}`;
 }
 $('#typeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setType(b.dataset.type); });
 
@@ -804,7 +1086,7 @@ function openEdit(id, type) {
   const b = editing || {};
   setType(b.type || type || 'bill');
   form.name.value = b.name || '';
-  form.amount.value = b.amount ?? '';
+  form.amount.value = b.type === 'card' && b.minUsed ? '' : b.amount ?? '';
   form.nextDue.value = b.nextDue || ymd(today());
   form.freq.value = b.freq || 'monthly';
   form.category.value = b.category || 'other';
@@ -813,11 +1095,18 @@ function openEdit(id, type) {
   form.balance.value = b.balance ?? '';
   form.limit.value = b.limit ?? '';
   form.apr.value = b.apr ?? '';
+  form.minPct.value = b.minPct ?? '';
+  form.minFlat.value = b.minFlat ?? '';
+  form.minInterest.checked = b.minInterest !== false;
+  $('#minRule').open = b.minPct != null || b.minFlat != null || b.minInterest === false;
+  previewMin();
   $('#deleteBtn').style.display = editing ? '' : 'none';
   openSheet('#editOverlay');
   if (!editing) setTimeout(() => form.name.focus(), 250);
 }
 
+form.addEventListener('input', previewMin);
+form.addEventListener('invalid', e => { if (e.target.closest('#minRule')) $('#minRule').open = true; }, true);   // or Save would seem to do nothing
 form.addEventListener('submit', e => {
   e.preventDefault();
   const name = form.name.value.trim();
@@ -826,55 +1115,90 @@ form.addEventListener('submit', e => {
     type: formType, name, amount: numOrNull(form.amount.value) ?? 0, nextDue: form.nextDue.value,
     freq: form.freq.value, category: formType === 'card' ? 'card' : form.category.value,
     autopay: form.autopay.checked, notes: form.notes.value.trim(),
-    balance: formType === 'card' ? numOrNull(form.balance.value) : null,
-    limit: formType === 'card' ? numOrNull(form.limit.value) : null,
-    apr: formType === 'card' ? numOrNull(form.apr.value) : null,
+    balance: null, limit: null, apr: null, ...(formType === 'card' ? cardFields() : {}),
   };
   data.anchorDay = parse(data.nextDue).getDate();
-  if (editing) {
-    if (editing.nextDue !== data.nextDue) editing.done = false;
-    Object.assign(editing, data);
-  } else {
-    state.bills.push({ id: uid(), history: [], done: false, ...data });
-  }
+  const b = editing || { id: uid(), history: [], done: false };
+  if (editing) { if (b.nextDue !== data.nextDue) b.done = false; } else state.bills.push(b);
+  Object.assign(b, data);
   processAutopay();
   save(); closeSheets(); render();
-  toast(editing ? 'Saved' : `Added ${name}`);
+  // The calendar doesn't follow changes made here, so if reminders are in use, point out that this bill needs one.
+  const needsAlert = state.bills.some(x => x.alertSet) && remindable().includes(b) && b.alertSet !== alertKey(b);
+  toast((editing ? 'Saved' : `Added ${name}`) + (needsAlert ? `\n${b.alertSet ? 'Update' : 'Set up'} its reminder in Settings.` : ''));
 });
 $('#deleteBtn').addEventListener('click', () => {
   if (!editing || !confirm(`Delete "${editing.name}"? Its past payments are removed too, including from your charts.`)) return;
   const snap = JSON.stringify(state);
   state.bills = state.bills.filter(b => b !== editing);
   save(); closeSheets(); render();
-  toast('Deleted', () => { state = JSON.parse(snap); save(); render(); });
+  toast('Deleted' + (editing.alertSet ? '\nRemove its reminder from your calendar too.' : ''), () => { state = JSON.parse(snap); save(); render(); });
 });
 
-let paying = null;
-function openPay(id) {
+let paying = null, fixing = null, prefill = null;   // the bill in the pay sheet, which past payment is being changed, and the amount filled in for you
+const payForm = $('#payForm');
+function openPay(id, i = null) {
   paying = state.bills.find(b => b.id === id);
   if (!paying) return;
-  const pf = $('#payForm');
-  $('#payText').innerHTML = `<b style="color:var(--text)">${esc(paying.name)}</b> · due ${fmtDate(paying.nextDue, { weekday: 'short', month: 'short', day: 'numeric' })}`;
-  pf.amount.value = paying.type === 'card' && !paying.amount && paying.balance ? paying.balance : (paying.amount || '');
+  fixing = i;
+  const card = paying.type === 'card', h = i == null ? null : paying.history[i], long = { weekday: 'short', month: 'short', day: 'numeric' };
+  const min = !card ? null : !h ? minOf(paying) : h.min == null ? null : { amount: h.min, est: h.minEst };
+  payForm.className = `sheet is-${card ? 'card' : 'bill'}`;
+  $('#payTitle').textContent = h ? 'Change payment' : 'Mark as paid';
+  $('#payBtn').textContent = h ? 'Save' : 'Mark paid';
+  $('#payText').innerHTML = `<b style="color:var(--text)">${esc(paying.name)}</b> · due ${fmtDate(h ? h.due : paying.nextDue, long)}`;
+  $('#payMinLabel').textContent = min && min.est ? 'Minimum (est.)' : 'Minimum';
+  payForm.min.value = min && !min.est ? min.amount : '';
+  payForm.min.placeholder = min ? min.amount.toFixed(2) : 'Optional';
+  prefill = h ? null : dueOf(paying).amount || (card && owedOn(paying)) || '';
+  payForm.amount.value = h ? h.amount : prefill;
   const nd = nextDate(paying.nextDue, paying.freq, paying.anchorDay);
-  $('#payHint').textContent = (nd ? `Next due date will move to ${fmtDate(nd, { month: 'long', day: 'numeric', year: 'numeric' })}.` : 'This one-time bill will be marked done.')
-    + (paying.type === 'card' && paying.balance != null ? ' The amount is subtracted from the card balance.' : '');
+  $('#payHint').textContent = h ? `Paid ${fmtDate(h.paidOn, long)}${h.auto ? ' by autopay' : ''}.`
+    : (min && min.est && min.amount ? "If your statement shows a different minimum, type it in. " : '') + (nd ? `Next due date will move to ${fmtDate(nd, { month: 'long', day: 'numeric', year: 'numeric' })}.` : 'This one-time bill will be marked done.');
+  showResult();
   openSheet('#payOverlay');
 }
-$('#payForm').addEventListener('submit', e => {
+function applyPayment(b, i, amount, min) {
+  if (i != null) return fixPayment(b, b.history[i], amount, min);
+  if (b.type === 'card' && min != null) { learnFlat(b, min, owedOn(b)); b.amount = min; b.minUsed = false; }
+  return recordPayment(b, amount, ymd(today()), false);
+}
+// Tries the payment on a copy of the card, so what the sheet shows is exactly what gets saved.
+function showResult() {
+  const box = $('#payResult'), amount = numOrNull(payForm.amount.value);
+  box.hidden = true;
+  if (!paying || paying.type !== 'card' || amount == null) return;
+  const after = JSON.parse(JSON.stringify(paying)), h = applyPayment(after, fixing, amount, numOrNull(payForm.min.value));
+  const label = payLabel(h), next = fixing == null && !after.done ? minOf(after) : null, lines = [];
+  if (after.balance != null) lines.push([`Estimated balance ${fixing == null ? 'left' : 'now'}`, fmt(after.balance)]);
+  if (next && next.est && next.amount) lines.push([`Next minimum, ${fmtDate(after.nextDue)}`, `about ${fmt(next.amount)}`]);
+  if (!label && !lines.length) return;
+  box.className = `result num ${label ? label.cls : ''}`;
+  box.innerHTML = (label ? `<b>${label.long}</b>` : '') + (label && label.cls === 'warn' ? 'Your bank may charge a late fee.' : '')
+    + lines.map(([name, value]) => `<div><span>${name}</span><b>${value}</b></div>`).join('');
+  box.hidden = false;
+}
+payForm.addEventListener('input', e => {
+  if (e.target === payForm.amount) prefill = null;
+  else if (prefill != null) payForm.amount.value = payForm.min.value || prefill;
+  showResult();
+});
+payForm.amount.addEventListener('focus', e => e.target.select());
+payForm.addEventListener('submit', e => {
   e.preventDefault();
   if (!paying) return;
-  const snap = JSON.stringify(state);
-  recordPayment(paying, +e.target.amount.value || 0, ymd(today()), false);
+  const snap = JSON.stringify(state), b = paying, changed = fixing != null, card = b.type === 'card';
+  const h = applyPayment(b, fixing, numOrNull(payForm.amount.value) || 0, numOrNull(payForm.min.value)), label = card ? payLabel(h) : null;
   save(); closeSheets(); render();
-  toast(`${paying.name} marked paid`, () => { state = JSON.parse(snap); save(); render(); });
+  const more = [label && label.cls && label.short, card && b.balance != null && `about ${fmt(b.balance)} left`].filter(Boolean).join(' · ');
+  toast(`${b.name} ${changed ? 'payment changed' : 'marked paid'}${more ? '\n' + more[0].toUpperCase() + more.slice(1) : ''}`, () => { state = JSON.parse(snap); save(); render(); });
 });
 
 function openDay(s) {
   const list = occurrences(parse(s), parse(s));
   $('#dayTitle').textContent = fmtDate(s, { weekday: 'long', month: 'long', day: 'numeric' });
   $('#dayList').innerHTML = list.length
-    ? `<div class="list">${list.map(o => billRow(o.b, { date: o.date, amount: o.amount, paid: o.paid }).replace(/data-pay="[^"]*"/, o.date === o.b.nextDue ? `data-pay="${o.b.id}"` : 'disabled style="opacity:.35"')).join('')}</div>`
+    ? `<div class="list">${list.map(billRow).join('')}</div>`
     : `<div class="empty" style="padding:24px"><p>Nothing due this day.</p></div>`;
   $('#dayList').insertAdjacentHTML('beforeend', `<button class="btn secondary" style="margin-top:14px" data-add-on="${s}">+ Add a bill due this day</button>`);
   openSheet('#dayOverlay');
@@ -889,53 +1213,57 @@ function toast(msg, undo) {
   u.onclick = () => { undo && undo(); $('#toast').classList.remove('show'); };
   $('#toast').classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('#toast').classList.remove('show'), undo ? 5000 : 2000);
+  toastTimer = setTimeout(() => $('#toast').classList.remove('show'), undo || msg.includes('\n') ? 5000 : 2000);
 }
 
 /* ---------- Calendar export (.ics) ---------- */
 function icsEscape(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/[,;]/g, m => '\\' + m); }
-function buildICS() {
+function buildICS(bills) {
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-  const remind = +state.settings.remindDays || 0;
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bill Tracker//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Bills'];
-  for (const b of active()) {
+  for (const b of bills) {
     const d = b.nextDue.replace(/-/g, '');
     const end = ymd(addDays(parse(b.nextDue), 1)).replace(/-/g, '');
-    let rrule = '';
-    if (b.freq === 'weekly') rrule = 'FREQ=WEEKLY';
-    else if (b.freq === 'biweekly') rrule = 'FREQ=WEEKLY;INTERVAL=2';
-    else if (MONTH_STEP[b.freq] && b.freq !== 'yearly') {
-      rrule = `FREQ=MONTHLY;INTERVAL=${MONTH_STEP[b.freq]}`;
-      const ad = b.anchorDay || parse(b.nextDue).getDate();
-      rrule += ad > 28 ? `;BYMONTHDAY=${[...Array(ad - 27)].map((_, i) => 28 + i).join(',')};BYSETPOS=-1` : `;BYMONTHDAY=${ad}`;
-    } else if (b.freq === 'yearly') rrule = 'FREQ=YEARLY';
-    const amt = b.type === 'card' ? (b.amount ? `min ${fmt(b.amount)}` : 'card payment') : fmt(b.amount);
+    const rrule = repeatRule(b, 0), days = nextAlert(b).days, min = b.type === 'card' ? minOf(b) : null;
+    const amt = b.type === 'card' ? 'card payment' : fmt(b.amount);
+    // A card's minimum changes every month, so it goes in the notes with its date and not in the repeating title.
+    const notes = [min && min.amount && `Minimum for ${fmtDate(b.nextDue)}: ${min.est ? 'about ' : ''}${fmt(min.amount)}. Check your statement for later ones.`, b.notes].filter(Boolean).join('\n');
     lines.push('BEGIN:VEVENT', `UID:${b.id}@billtracker`, `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${end}`,
       `SUMMARY:${icsEscape(`💸 ${b.name} due (${amt})`)}`);
     if (rrule) lines.push(`RRULE:${rrule}`);
-    if (b.notes) lines.push(`DESCRIPTION:${icsEscape(b.notes)}`);
+    if (notes) lines.push(`DESCRIPTION:${icsEscape(notes)}`);
     lines.push('TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape(b.name + ' is due')}`,
-      `TRIGGER:${remind ? `-P${remind}D` : 'PT9H'}`, 'END:VALARM', 'END:VEVENT');
+      `TRIGGER:${days ? `-P${days > 1 ? days - 1 + 'D' : ''}T15H` : 'PT9H'}`,   // 9 in the morning, counted from midnight on the due date
+      'END:VALARM', 'END:VEVENT');
   }
   lines.push('END:VCALENDAR');
   return lines.join('\r\n');
 }
 async function shareOrDownload(content, filename, mime) {
   const file = new File([content], filename, { type: mime });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: filename }); return; }
-    catch (e) { if (e.name === 'AbortError') return; }
+  // iPhones need the share sheet to save a file. Chrome on Android turns these file types away, so it gets a download.
+  if (isIOS() && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return true; }   // no title: iPhones would share it as a second item
+    catch (e) { if (e.name === 'AbortError') return false; }
   }
   const url = URL.createObjectURL(file);
   const a = Object.assign(document.createElement('a'), { href: url, download: filename });
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return true;
+}
+async function sendReminders(bills) {
+  if (!bills.length || !await shareOrDownload(buildICS(bills), 'bills.ics', 'text/calendar')) return;
+  for (const b of bills) b.alertSet = alertKey(b);
+  save(); render();
+  if (!isIOS()) toast('Saved bills.ics\nOpen it from your downloads to add every reminder.');
 }
 
 /* ---------- Install helpers ---------- */
 let deferredPrompt = null;
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isAndroid = () => /android/i.test(navigator.userAgent);
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; if (tab === 'upcoming') render(); });
 addEventListener('appinstalled', () => { deferredPrompt = null; render(); });
@@ -945,9 +1273,15 @@ $('#tabs').addEventListener('click', e => { const b = e.target.closest('button')
 $('#fab').addEventListener('click', () => openEdit(null, tab === 'cards' ? 'card' : 'bill'));
 
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-pay],[data-edit],[data-add],[data-day],[data-cal],[data-add-on],[data-range],[data-month],#chartAll,#installBtn,#hideInstall,#icsBtn,#backupBtn,#restoreBtn,#wipeBtn');
+  const t = e.target.closest('[data-pay],[data-fix],[data-alert],#icsAll,[data-edit],[data-add],[data-day],[data-cal],[data-add-on],[data-range],[data-month],#chartAll,#installBtn,#hideInstall,#icsBtn,#backupBtn,#restoreBtn,#wipeBtn');
   if (!t) return;
   if (t.dataset.pay) return openPay(t.dataset.pay);
+  if (t.dataset.fix) return openPay(t.dataset.fix, +t.dataset.i);
+  if (t.dataset.alert) {   // the link itself opens Google Calendar
+    const b = state.bills.find(x => x.id === t.dataset.alert);
+    b.alertSet = alertKey(b);
+    save(); t.textContent = 'Added ✓'; t.classList.add('set'); return;
+  }
   if (t.dataset.edit) { closeSheets(); return openEdit(t.dataset.edit); }
   if (t.hasAttribute('data-add')) return openEdit(null, t.dataset.add || 'bill');
   if (t.dataset.addOn) { closeSheets(); openEdit(null, 'bill'); form.nextDue.value = t.dataset.addOn; return; }
@@ -959,9 +1293,8 @@ document.addEventListener('click', async e => {
     case 'chartAll': { const key = chartMonth; pickMonth(null); $(`[data-month="${key}"]`).focus({ preventScroll: true }); break; }
     case 'installBtn': if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; render(); } break;
     case 'hideInstall': state.settings.hideInstall = true; save(); render(); break;
-    case 'icsBtn':
-      if (!active().length) return toast('Add some bills first');
-      await shareOrDownload(buildICS(), 'bills.ics', 'text/calendar'); break;
+    case 'icsBtn': await sendReminders(remindable().filter(b => b.alertSet !== alertKey(b))); break;
+    case 'icsAll': await sendReminders(remindable()); break;
     case 'backupBtn':
       await shareOrDownload(JSON.stringify({ app: 'bill-tracker', version: 1, exported: new Date().toISOString(), ...state }, null, 2),
         `bill-tracker-backup-${ymd(today())}.json`, 'application/json'); break;
@@ -974,7 +1307,7 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'incomeInput') { state.settings.income = numOrNull(e.target.value) || 0; save(); toast('Income saved'); }
-  if (e.target.id === 'remindSel') { state.settings.remindDays = +e.target.value; save(); }
+  if (e.target.id === 'remindSel') { state.settings.remindDays = +e.target.value; save(); $('#remindSteps').innerHTML = reminderSteps(); }
 });
 $('#restoreFile').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = '';
@@ -984,6 +1317,7 @@ $('#restoreFile').addEventListener('change', async e => {
     if (!Array.isArray(data.bills)) throw new Error('bad file');
     if (!confirm(`Restore ${data.bills.length} bills from this backup? This replaces what's on this phone now.`)) return;
     state = { bills: data.bills, settings: { ...DEFAULT_SETTINGS, ...(data.settings || {}) } };
+    state.bills.forEach(upgradeCard);
     save(); render(); toast('Backup restored');
   } catch (err) { alert("That file doesn't look like a Bill Tracker backup."); }
 });
@@ -993,16 +1327,20 @@ chartsView.addEventListener('pointerover', e => { const c = e.target.closest('.c
 chartsView.addEventListener('pointerout', hideTip);
 chartsView.addEventListener('focusin', e => { if (e.target.matches('.col:focus-visible')) showTip(e.target); });
 chartsView.addEventListener('focusout', hideTip);
-// Remember what's expanded, so redrawing the charts doesn't fold it away ("toggle" doesn't bubble, so listen on the way down).
-chartsView.addEventListener('toggle', e => { const k = e.target.dataset.key; if (k) openDetails[e.target.open ? 'add' : 'delete'](k); }, true);
+// Remember what's expanded, so redrawing the page doesn't fold it away ("toggle" doesn't bubble, so listen on the way down).
+document.addEventListener('toggle', e => { const k = e.target.dataset.key; if (k) openDetails[e.target.open ? 'add' : 'delete'](k); }, true);
 
 /* Refresh when returning to the app (dates may have changed) */
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { processAutopay(); render(); } });
 
+state.bills.forEach(upgradeCard);
 processAutopay();
 render();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  // When a new version of the app has just been installed, switch to it, unless something is being typed in.
+  const updating = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (updating && !document.querySelector('.overlay.open')) location.reload(); });
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
