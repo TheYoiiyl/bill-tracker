@@ -20,7 +20,7 @@
     --line: #e3e6ea; --accent: #0e7c66; --accent-soft: #dff3ee; --accent-text: #ffffff;
     --red: #c9372c; --red-soft: #fde8e6; --amber: #b45309; --amber-soft: #fdf0dc;
     --green: #15803d; --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.05);
-    --unpaid: #66b9a4; --axis: #c3c8ce; --tip: #16191d;
+    --unpaid: #66b9a4; --left: #257de0; --short: #c9372c; --axis: #c3c8ce; --tip: #16191d;
     --radius: 16px;
     --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px);
   }
@@ -29,7 +29,7 @@
       --bg: #0f1113; --surface: #1a1d21; --surface-2: #24282d; --text: #eef0f2; --muted: #9aa1aa;
       --line: #2c3137; --accent: #2bb894; --accent-soft: #143a31; --accent-text: #07140f;
       --red: #ff6b5e; --red-soft: #3a1a17; --amber: #f5a524; --amber-soft: #3a2a10; --green: #4ade80;
-      --unpaid: #23785f; --axis: #4a515a; --tip: #3a4149;
+      --unpaid: #23785f; --left: #338ced; --short: #eb6263; --axis: #4a515a; --tip: #3a4149;
       --shadow: none;
     }
   }
@@ -166,15 +166,17 @@
   .seg.three button { font-size: 14px; padding: 9px 4px; }
   .c-paid { background: var(--accent); }
   .c-due { background: var(--unpaid); }
+  .c-left { background: var(--left); }
+  .c-short { background: var(--short); }
   #chartHero .hero { position: relative; }
   #chartHero .chip { position: absolute; top: 10px; right: 12px; border: 1.5px solid currentColor; border-radius: 99px; background: none; font-size: 13px; font-weight: 600; padding: 5px 12px; }
   .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 13px; color: var(--muted); }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
   .legend .tapnote { margin-left: auto; }
-  .chart { position: relative; padding: 24px 0 0 44px; }
-  .ticks { position: absolute; left: 44px; right: 0; top: 24px; height: 150px; }
+  .chart { --side: 44px; position: relative; padding: 24px 0 0 var(--side); } .chart.below { --side: 50px; }
+  .ticks { position: absolute; left: var(--side); right: 0; top: 24px; height: 150px; }
   .tick { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
-  .tick:first-child { border-color: var(--axis); }
+  .tick.zero { border-color: var(--axis); }
   .tick span { position: absolute; right: calc(100% + 8px); top: -8px; font-size: 11px; line-height: 16px; color: var(--muted); }
   .cols { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .col { border: 0; background: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-radius: 6px; }
@@ -183,6 +185,7 @@
   .col .stack { position: relative; width: 62%; max-width: 24px; min-height: 3px; display: flex; flex-direction: column-reverse; gap: 2px; background: var(--surface); border-radius: 4px 4px 0 0; }
   .col .stack i { min-height: 2px; transition: opacity .15s; }
   .col .stack i:last-child { border-radius: 4px 4px 0 0; }
+  .col .stack.neg { align-self: flex-start; } .col .stack.neg, .col .stack.neg i { border-radius: 0 0 4px 4px; }
   .col .peak { position: absolute; bottom: calc(100% + 3px); left: 50%; transform: translateX(-50%); font-size: 11px; line-height: 14px; white-space: nowrap; background: var(--surface); padding: 0 3px; border-radius: 4px; }
   .cols.dense .col:first-child .peak { left: 0; transform: none; }
   .cols.dense .col:last-of-type .peak { left: auto; right: 0; transform: none; }
@@ -199,11 +202,17 @@
   .numbers summary::-webkit-details-marker, .cat summary::-webkit-details-marker { display: none; }
   .numbers[open] .shut, .numbers:not([open]) .opened { display: none; }
   .numbers table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .numbers th, .numbers td { padding: 7px 0; text-align: right; border-top: 1px solid var(--line); font-weight: 400; }
-  .numbers th:first-child { text-align: left; }
+  .numbers th, .numbers td { padding: 7px 0 7px 8px; text-align: right; border-top: 1px solid var(--line); font-weight: 400; }
+  .numbers th:first-child { text-align: left; padding-left: 0; }
   .numbers thead th { border-top: 0; font-size: 12px; color: var(--muted); }
   .numbers tfoot th, .numbers tfoot td { font-weight: 700; border-top-color: var(--axis); }
   .section p.note { font-size: 13px; margin: 8px 0 0; }
+  #leftBox { margin-top: 14px; } #leftBox > p:first-child { margin: 0 0 12px; }
+  #leftHead > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 32px; }
+  #leftHead b { font-size: 24px; line-height: 1.2; margin-right: 4px; }
+  #leftHead small { display: block; font-size: 13px; line-height: 18px; min-height: 36px; color: var(--muted); margin: 2px 0 10px; }   /* always 2 lines, so the chart doesn't move when you tap a month */
+  #leftHead .chip { flex: none; border: 1.5px solid var(--axis); border-radius: 99px; background: none; font-size: 13px; font-weight: 600; padding: 5px 12px; }
+  @media (max-width: 359px) { .numbers table { font-size: 13px; } #leftHead > div { font-size: 15px; gap: 8px; } #leftHead b { font-size: 20px; } #leftHead .chip { padding: 5px 9px; } }
   .cat { border-top: 1px solid var(--line); }
   .cat:first-child { border-top: 0; }
   .cat summary { display: block; list-style: none; cursor: pointer; padding: 12px 14px; }
@@ -820,7 +829,7 @@ const monthOf = s => s.slice(0, 7);
 const monthName = d => d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 const categoryOf = b => b.type === 'card' ? 'card' : (CATEGORIES[b.category] ? b.category : 'other');
 const split = items => ({ paid: sum(items.filter(o => o.paid)), due: sum(items.filter(o => !o.paid)), total: sum(items) });
-const paidStatus = ({ paid, due }) => !due ? 'All paid' : !paid ? 'Not paid yet' : `${fmt(paid)} paid · ${fmt(due)} to pay`;
+const paidStatus = ({ paid, due }) => !due ? (paid ? 'All paid' : 'No bills') : !paid ? 'Not paid yet' : `${fmt(paid)} paid · ${fmt(due)} to pay`;
 const segments = ({ paid, due }) => (paid ? `<i class="c-paid" style="flex:${paid * 100} 1 0"></i>` : '') + (due ? `<i class="c-due" style="flex:${due * 100} 1 0"></i>` : '');
 
 // In a category bar, a part under 2% of the longest bar is too thin to see, so it takes the color of the rest.
@@ -840,7 +849,34 @@ function niceStep(max) {
 }
 function axisLabel(v, top) {
   if (!v || top < 10000) return moneyWhole.format(v);
-  return '$' + (top < 1e6 ? v / 1e3 + 'k' : v / 1e6 + 'M');
+  return (v < 0 ? '-$' : '$') + (top < 1e6 ? Math.abs(v) / 1e3 + 'k' : Math.abs(v) / 1e6 + 'M');
+}
+// The dollar lines behind a chart, from "bottom" (zero or below) up to "top".
+function tickLines(bottom, top, step) {
+  const ticks = [...Array(Math.round((top - bottom) / step) + 1)].map((_, i) => bottom + i * step);
+  return `<div class="ticks" aria-hidden="true">${ticks.map(v => `<div class="tick${v ? '' : ' zero'}" style="bottom:${(v - bottom) / (top - bottom) * 100}%"><span class="num">${axisLabel(v, Math.max(top, -bottom))}</span></div>`).join('')}</div>`;
+}
+const monthTag = (m, i, last) => `<span class="m${last > 5 && (last - i) % 2 ? ' alt' : ''}">${m.date.toLocaleDateString(undefined, { month: 'short' })}</span>`;
+
+// The first month the app has every bill for. That depends on when most of the bills were typed in:
+// the payment just before each of those was made without the app, so the month it was in is missing something.
+function firstFullMonth() {
+  const added = b => ymd(new Date(parseInt(String(b.id).slice(0, 8), 36)));   // a bill's id starts with the time it was added
+  const first = b => b.history && b.history.length ? b.history[0].due : b.nextDue;
+  const regular = state.bills.filter(b => b.freq !== 'once');
+  if (!regular.length) return monthOf(state.bills.map(added).sort()[0]);
+  const within = day => regular.filter(b => { const n = daysBetween(parse(day), parse(added(b))); return n >= 0 && n <= 31; });
+  const start = regular.map(added).sort().reduce((best, day) => {
+    const more = within(day).length - within(best).length;
+    return more > 0 || (!more && daysBetween(parse(best), parse(day)) > 31) ? day : best;
+  });
+  const months = within(start).map(b => {
+    const d = parse(first(b)), step = MONTH_STEP[b.freq];
+    const before = step ? addMonthsClamp(d, -step, d.getDate()) : addDays(d, b.freq === 'weekly' ? -7 : -14);
+    return ymd(before) <= added(b) ? monthOf(ymd(new Date(before.getFullYear(), before.getMonth() + 1, 1))) : '';
+  });
+  months.push(monthOf([start, ...within(start).map(first)].sort()[0]));
+  return months.sort().pop();
 }
 
 // Bills count in the month they're due, the same as the Calendar tab, so the two always agree.
@@ -857,42 +893,40 @@ function renderCharts() {
   if (!chartRange) chartRange = new Set(soFar.filter(o => o.paid).map(o => monthOf(o.date))).size > 1 ? 'past6' : 'next6';
   const [, offset, count] = RANGES[chartRange];
   const items = occurrences(new Date(y, m + offset, 1), new Date(y, m + offset + count, 0)).filter(o => +o.amount > 0);
+  const from = firstFullMonth();
   chartMonths = [...Array(count)].map((_, i) => {
     const date = new Date(y, m + offset + i, 1), key = monthOf(ymd(date)), mine = items.filter(o => monthOf(o.date) === key);
-    return { key, date, items: mine, ...split(mine) };
+    return { key, date, whole: key >= from, items: mine, ...split(mine) };
   });
-  if (!chartMonths.some(x => x.key === chartMonth && x.total)) chartMonth = null;
-  // The first month in the app is usually only part of a month, so it would drag the average down.
-  const firstMonth = monthOf(soFar.length ? soFar[0].date : ymd(t));
-  const full = chartMonths.filter(x => x.key > firstMonth);
+  const full = chartMonths.filter(x => x.whole);   // part of a month would drag the average down
   chartAverage = full.length > 1 ? full.reduce((n, x) => n + x.total, 0) / full.length : null;
 
   el.innerHTML = `<div class="seg three" role="group" aria-label="Months to show">${Object.entries(RANGES).map(([k, [label]]) =>
       `<button data-range="${k}" class="${k === chartRange ? 'on' : ''}" aria-pressed="${k === chartRange}">${label}</button>`).join('')}</div>
     ${items.length ? `<div id="chartHero" aria-live="polite"></div>
       <h2 class="group">Month by month</h2><div class="section">${monthChart()}</div>
+      <h2 class="group">Left over after bills</h2><div class="section">${incomeField()}<div id="leftBox"></div></div>
       <h2 class="group" id="catTitle"></h2><div class="list" id="catList"></div>`
     : `<div class="empty"><div class="big">📊</div>${chartRange === 'next6'
       ? '<h3>Nothing coming up</h3><p>No bills are due in the next 6 months.</p>'
       : '<h3>Nothing here yet</h3><p>Bills show up here once they come due and you mark them paid.</p>'}</div>`}`;
-  if (items.length) drawSlice();
+  if (items.length) drawLeftBox();
 }
 
 function monthChart() {
   const peak = Math.max(...chartMonths.map(m => m.total)), peakMonth = chartMonths.filter(m => m.total === peak).pop();
   const step = niceStep(peak), top = Math.ceil(peak / step) * step, last = chartMonths.length - 1;
-  const ticks = [...Array(Math.round(top / step) + 1)].map((_, i) => i * step);
   const notes = [];
   if (chartRange !== 'next6' && !chartMonths.slice(0, last).some(m => m.total)) notes.push('Earlier months fill in as you keep using the app.');
   if (chartMonths.some(m => m.items.some(o => !o.paid && o.b.type === 'card'))) notes.push("Cards you haven't paid yet count at their minimum payment. Later months are estimates, as if you pay just the minimum.");
   const cell = n => `<td>${n ? fmt(n) : '–'}</td>`, row = (name, m) => `<tr><th scope="row">${name}</th>${cell(m.paid)}${cell(m.due)}</tr>`;
   return `<div class="legend"><span><i class="c-paid"></i>Paid</span><span><i class="c-due"></i>To pay</span><span class="tapnote">Tap a month for details</span></div>
     <div class="chart">
-      <div class="ticks" aria-hidden="true">${ticks.map(v => `<div class="tick" style="bottom:${v / top * 100}%"><span class="num">${axisLabel(v, top)}</span></div>`).join('')}</div>
+      ${tickLines(0, top, step)}
       <div class="cols${last > 5 ? ' dense' : ''}" role="group" aria-label="Bills by month">${chartMonths.map((m, i) => `
         <button class="col" data-month="${m.key}" aria-pressed="false" aria-label="${monthName(m.date)}: ${m.total ? `${fmt(m.total)}. ${paidStatus(m)}` : 'no bills'}"${m.total ? '' : ' disabled'}>
           <span class="plot">${m.total ? `<span class="stack" style="height:${m.total / top * 100}%">${m === peakMonth ? `<b class="peak">${moneyWhole.format(m.total)}</b>` : ''}${segments(m)}</span>` : ''}</span>
-          <span class="m${last > 5 && (last - i) % 2 ? ' alt' : ''}">${m.date.toLocaleDateString(undefined, { month: 'short' })}</span></button>`).join('')}
+          ${monthTag(m, i, last)}</button>`).join('')}
         <div class="tip" id="chartTip" aria-hidden="true" hidden></div>
       </div>
     </div>
@@ -902,6 +936,70 @@ function monthChart() {
         <tfoot>${row('Total', split(chartMonths.flatMap(m => m.items)))}</tfoot></table>
       <p class="note">Bills count in the month they're due, even if you pay early or late.</p></details>
     ${notes.map(n => `<p class="note">${n}</p>`).join('')}`;
+}
+
+const incomeField = () => `<label class="field" style="background:var(--surface-2);margin:0"><span>Take-home pay per month</span><input name="income" type="number" inputmode="decimal" enterkeyhint="done" step="0.01" min="0" placeholder="0.00" value="${+state.settings.income || ''}"></label>`;
+const leftWords = n => n < 0 ? 'short' : 'left over';
+
+// Everything that depends on the income. The income box itself stays put, so changing it never loses your place.
+function drawLeftBox() {
+  const box = $('#leftBox'), income = +state.settings.income || 0;
+  if (!box) return;   // no bills in these months, so there are no charts
+  for (const m of chartMonths) m.left = income && m.whole ? round2(income - m.total) : null;
+  box.innerHTML = leftChart(income);
+  if (!chartMonths.some(m => m.key === chartMonth && (m.total || m.left != null))) chartMonth = null;
+  drawSlice();
+}
+// What's left of the income after each month's bills. A month that costs more than the income hangs below the $0 line.
+function leftChart(income) {
+  if (!income) return `<p>Type in your monthly income to see how much you'll have left each month.</p><button class="btn" id="incomeBtn">Show what's left</button>`;
+  const known = chartMonths.filter(m => m.left != null), last = chartMonths.length - 1;
+  if (!known.length) return `<p style="margin:0">The app doesn't have a full month of your bills here yet. Tap <b>Next 6 months</b> to see what's ahead.</p>`;
+  const lefts = known.map(m => m.left), least = Math.min(...lefts), low = Math.min(0, least), high = Math.max(0, ...lefts);
+  const step = niceStep(high - low || 1), bottom = Math.floor(low / step) * step, top = Math.ceil(high / step) * step || (low ? 0 : step), pct = n => n / (top - bottom) * 100 + '%';
+  const tight = known.filter(m => m.left === least).pop();
+  const bar = m => `<span class="stack${m.left < 0 ? ' neg' : ''}" style="height:${pct(Math.abs(m.left))};${m.left < 0 ? `top:${pct(top)}` : `bottom:${pct(-bottom)}`}${m.left ? '' : ';min-height:0'}">${m === tight && last < 6 ? `<b class="peak">${moneyWhole.format(m.left)}</b>` : ''}${m.left ? `<i class="${m.left < 0 ? 'c-short' : 'c-left'}" style="flex:1"></i>` : ''}</span>`;
+  const row = (name, bills, left) => `<tr><th scope="row">${name}</th>${[bills, left].map(n => `<td>${n == null ? '–' : fmt(n)}</td>`).join('')}</tr>`, add = f => round2(known.reduce((n, m) => n + f(m), 0));
+  const notes = [`Groceries, gas and other spending aren't counted${known.some(m => m.items.some(o => !o.paid && o.b.type === 'card')) ? ", and cards you haven't paid yet count at their minimum" : ''}.`];
+  if (chartRange !== 'next6') notes.push('Past months use the same income.');
+  if (chartMonths.some(m => !m.whole && m.total)) notes.push(`Months before ${monthName(known[0].date)} are left out, because bills from before you started aren't in the app.`);
+  return `<div id="leftHead" aria-live="polite"></div>
+    ${low < 0 ? `<div class="legend">${high > 0 ? '<span><i class="c-left"></i>Left over</span>' : ''}<span><i class="c-short"></i>Short</span></div>` : ''}
+    <div class="chart${low < 0 ? ' below' : ''}">
+      ${tickLines(bottom, top, step)}
+      <div class="cols${last > 5 ? ' dense' : ''}" role="group" aria-label="Left over by month">${chartMonths.map((m, i) => `
+        <button class="col" data-month="${m.key}" aria-pressed="false" aria-label="${monthName(m.date)}: ${m.left == null ? 'left out' : `${fmt(Math.abs(m.left))} ${leftWords(m.left)}`}"${m.left == null ? ' disabled' : ''}>
+          <span class="plot">${m.left == null ? '' : bar(m)}</span>
+          ${monthTag(m, i, last)}</button>`).join('')}
+        <div class="tip" aria-hidden="true" hidden></div>
+      </div>
+    </div>
+    <details class="numbers" data-key="leftNumbers"${openDetails.has('leftNumbers') ? ' open' : ''}><summary><span class="shut">Show the numbers</span><span class="opened">Hide the numbers</span></summary>
+      <table class="num"><thead><tr><th scope="col">Month</th><th scope="col">Bills</th><th scope="col">Left over</th></tr></thead>
+        <tbody>${chartMonths.map(m => row(m.date.toLocaleDateString(undefined, { month: 'short', year: 'numeric' }), m.left == null ? null : m.total, m.left)).join('')}</tbody>
+        <tfoot>${row('Total', add(m => m.total), add(m => m.left))}</tfoot></table></details>
+    ${notes.map(n => `<p class="note">${n}</p>`).join('')}`;
+}
+// The answer in words, for the month that was tapped or for all of them.
+function drawLeft() {
+  const head = $('#leftHead'), known = chartMonths.filter(m => m.left != null);
+  if (!head) return;
+  const picked = chartMonths.find(m => m.key === chartMonth), one = picked || (known.length === 1 && known[0]);
+  const name = m => m.date.toLocaleDateString(undefined, { month: 'long' });
+  let big, small;
+  if (one && one.left == null) {
+    big = `<span>${name(one)} is left out</span>`;
+    small = "Bills from before you started aren't in the app.";
+  } else if (one) {
+    big = `<span><b>${fmt(Math.abs(one.left))}</b> ${leftWords(one.left)}</span>`;
+    small = `${monthName(one.date)}: ${fmt(state.settings.income)} income, ${fmt(one.total)} in bills`;
+  } else {
+    const total = round2(known.reduce((n, m) => n + m.left, 0)), least = Math.min(...known.map(m => m.left)), tight = known.filter(m => m.left === least).pop(), whole = n => moneyWhole.format(Math.abs(n));
+    big = `<span><b>${whole(total / known.length)}</b> ${leftWords(total)} per month</span>`;
+    small = `On average, or ${whole(total)}${total < 0 ? ' short' : ''} over ${known.length} months.`;
+    if (known.some(m => m.left !== least)) small += ` Tightest: ${name(tight)}, ${whole(least)} ${least < 0 ? 'short' : 'left'}.`;
+  }
+  head.innerHTML = `<div>${big}${picked ? '<button class="chip" id="leftAll">Show all</button>' : ''}</div><small>${small}</small>`;
 }
 
 // The headline and categories, for the whole range or for the month that was tapped.
@@ -914,11 +1012,12 @@ function drawSlice() {
   $('#chartHero').innerHTML = `<div class="stat hero"><div class="label">${picked ? '' : 'Total bills, '}${scope}</div><div class="value">${fmt(all.total)}</div>
     <div class="meta">${paidStatus(all)}</div>${chartAverage ? `<div class="meta">Average full month: ${moneyWhole.format(chartAverage)}</div>` : ''}
     ${picked ? '<button class="chip" id="chartAll">Show all</button>' : ''}</div>`;
-  $('#view-charts .cols').classList.toggle('picked', !!picked);
+  drawLeft();
+  document.querySelectorAll('#view-charts .cols').forEach(c => c.classList.toggle('picked', !!picked));
   document.querySelectorAll('#view-charts .col').forEach(c => c.setAttribute('aria-pressed', c.dataset.month === chartMonth));
 
   const cats = groupBy(items, o => categoryOf(o.b));
-  $('#catTitle').textContent = `By category · ${scope}`;
+  $('#catTitle').textContent = cats.length ? `By category · ${scope}` : '';
   $('#catList').innerHTML = cats.map(c => `<details class="cat" data-key="${c.key}"${openDetails.has(c.key) ? ' open' : ''}>
       <summary><div class="head"><div class="icon">${ICONS[c.key]}</div><div class="name">${CATEGORIES[c.key]}</div><div class="amt num">${fmt(c.total)}</div><div class="chev" aria-hidden="true">›</div>
         <div class="hbar"><span style="width:${c.total / cats[0].total * 100}%">${segments(foldSliver(c, cats[0].total))}</span></div></div></summary>
@@ -932,21 +1031,24 @@ function pickMonth(key) { chartMonth = key === chartMonth ? null : key; drawSlic
 
 // Tooltip for a mouse or keyboard. On a phone, tapping a month shows the same numbers in the headline.
 function showTip(col) {
-  const tip = $('#chartTip'), m = chartMonths.find(x => x.key === col.dataset.month), box = col.parentElement;
-  tip.innerHTML = `<span>${monthName(m.date)}</span>${m.paid ? `<div><i class="c-paid"></i><b>${fmt(m.paid)}</b> <span>Paid</span></div>` : ''}${m.due ? `<div><i class="c-due"></i><b>${fmt(m.due)}</b> <span>To pay</span></div>` : ''}`;
+  const box = col.parentElement, tip = box.querySelector('.tip'), m = chartMonths.find(x => x.key === col.dataset.month);
+  const line = (n, name, color) => `<div>${color ? `<i class="${color}"></i>` : ''}<b>${fmt(n)}</b> <span>${name}</span></div>`;
+  tip.innerHTML = `<span>${monthName(m.date)}</span>` + (box.closest('#leftBox')
+    ? line(Math.abs(m.left), m.left < 0 ? 'Short' : 'Left over', m.left < 0 ? 'c-short' : 'c-left') + line(m.total, 'Bills')
+    : (m.paid ? line(m.paid, 'Paid', 'c-paid') : '') + (m.due ? line(m.due, 'To pay', 'c-due') : ''));
   tip.hidden = false;
   const half = tip.offsetWidth / 2;
   tip.style.left = Math.max(half, Math.min(box.offsetWidth - half, col.offsetLeft + col.offsetWidth / 2)) + 'px';
   tip.style.bottom = box.getBoundingClientRect().bottom - col.querySelector('.stack').getBoundingClientRect().top + 8 + 'px';
 }
-function hideTip() { const tip = $('#chartTip'); if (tip) tip.hidden = true; }
+function hideTip() { document.querySelectorAll('.tip').forEach(t => { t.hidden = true; }); }
 
 function renderSettings() {
   const s = state.settings;
   $('#view-settings').innerHTML = `
     ${remindersSection()}
-    <div class="section"><h3>Monthly income</h3><p>Optional. Shows how much is left after this month's bills.</p>
-      <label class="field" style="background:var(--surface-2);margin:0"><span>Take-home pay per month</span><input id="incomeInput" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" value="${s.income || ''}"></label></div>
+    <div class="section"><h3>Monthly income</h3><p>Optional. Shows what's left after your bills, in Upcoming and Charts.</p>
+      ${incomeField()}</div>
 
     <div class="section"><h3>💾 Backup</h3>
       <p>Your data is stored only on this phone — nothing is sent anywhere. Save a backup now and then, or to move to a new phone.</p>
@@ -1273,7 +1375,7 @@ $('#tabs').addEventListener('click', e => { const b = e.target.closest('button')
 $('#fab').addEventListener('click', () => openEdit(null, tab === 'cards' ? 'card' : 'bill'));
 
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-pay],[data-fix],[data-alert],#icsAll,[data-edit],[data-add],[data-day],[data-cal],[data-add-on],[data-range],[data-month],#chartAll,#installBtn,#hideInstall,#icsBtn,#backupBtn,#restoreBtn,#wipeBtn');
+  const t = e.target.closest('[data-pay],[data-fix],[data-alert],#icsAll,[data-edit],[data-add],[data-day],[data-cal],[data-add-on],[data-range],[data-month],#chartAll,#leftAll,#incomeBtn,#installBtn,#hideInstall,#icsBtn,#backupBtn,#restoreBtn,#wipeBtn');
   if (!t) return;
   if (t.dataset.pay) return openPay(t.dataset.pay);
   if (t.dataset.fix) return openPay(t.dataset.fix, +t.dataset.i);
@@ -1290,7 +1392,11 @@ document.addEventListener('click', async e => {
   if (t.dataset.month) return pickMonth(t.dataset.month);
   if (t.dataset.range) { chartRange = t.dataset.range; chartMonth = null; renderCharts(); $(`[data-range="${chartRange}"]`).focus(); return; }
   switch (t.id) {
-    case 'chartAll': { const key = chartMonth; pickMonth(null); $(`[data-month="${key}"]`).focus({ preventScroll: true }); break; }
+    case 'chartAll': case 'leftAll': {   // the button goes away, so move on to the month it was about, in the same chart if it's there
+      const key = chartMonth; pickMonth(null);
+      const cols = document.querySelectorAll(`.col:enabled[data-month="${key}"]`); cols[t.id === 'leftAll' ? cols.length - 1 : 0].focus({ preventScroll: true }); break;
+    }
+    case 'incomeBtn': { const box = $('#view-charts [name=income]'); if (state.settings.income) { box.blur(); drawLeftBox(); } else box.focus(); break; }
     case 'installBtn': if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; render(); } break;
     case 'hideInstall': state.settings.hideInstall = true; save(); render(); break;
     case 'icsBtn': await sendReminders(remindable().filter(b => b.alertSet !== alertKey(b))); break;
@@ -1305,8 +1411,12 @@ document.addEventListener('click', async e => {
       } break;
   }
 });
+document.addEventListener('input', e => {   // saved with every key, in case the app is closed right after typing
+  if (e.target.name === 'income') { state.settings.income = Math.max(0, numOrNull(e.target.value) || 0); save(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.name === 'income') e.target.blur(); });   // puts the phone's keyboard away
 document.addEventListener('change', e => {
-  if (e.target.id === 'incomeInput') { state.settings.income = numOrNull(e.target.value) || 0; save(); toast('Income saved'); }
+  if (e.target.name === 'income') { if (tab === 'charts') setTimeout(drawLeftBox); else toast('Income saved'); }   // a moment later, so the tap that ended the typing still counts
   if (e.target.id === 'remindSel') { state.settings.remindDays = +e.target.value; save(); $('#remindSteps').innerHTML = reminderSteps(); }
 });
 $('#restoreFile').addEventListener('change', async e => {

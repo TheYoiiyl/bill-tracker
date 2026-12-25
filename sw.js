@@ -1,5 +1,5 @@
 // Offline support: cache the app shell, serve it when offline, refresh in background.
-const CACHE = 'bill-tracker-v3';
+const CACHE = 'bill-tracker-v4';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 

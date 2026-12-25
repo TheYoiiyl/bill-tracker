@@ -7,6 +7,7 @@ A simple phone app for credit card due dates and recurring bills. It installs to
 - **Cards**: balances, limits and utilization for each credit card, with an estimate of the next minimum payment and the balance left after it
 - **Past card payments**: each one shows how it compared with the minimum ("$80.00 extra"), and can be corrected
 - **Charts**: bills month by month and by category, for the last 6 or 12 months or the next 6; tap a month or category for details
+- **Left over**: type in your monthly income to see what's left after bills each month, and which month is the tightest
 - **Pay**: mark a bill paid and it moves to the next due date (weekly, every 2 weeks, monthly, quarterly, every 6 months, yearly, or one-time)
 - **Autopay**: bills marked autopay are recorded as paid automatically (for cards, the minimum)
 - **Reminders**: alerts through your phone's calendar, on the due date or 1 to 7 days before
